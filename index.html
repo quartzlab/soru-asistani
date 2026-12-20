@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gkh4WtFZUA+CIYzv/NRaxOgf+Mg6vjFPL/b3iTUF0do=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AvF8eXn/0crrBxEcTe0pcQwZUhYsex1Fmn31Wjbh2iU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soru Asistanı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -110,6 +110,14 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .s-body > :first-child,.s-body #mfa-on,.s-body #mfa-off{margin-top:0}
 .s-body .row{margin-top:16px}
 .sgrid input[type=text],.sgrid input[type=password],.sgrid select{max-width:460px}
+.stores{border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:460px}
+.store{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.store:first-child{border-top:0}
+.store .sn{font-weight:500}
+.store .sm-line{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.store .acts{display:flex;gap:6px;align-items:center}
+.store-form{margin-top:14px;padding-top:4px}
+.stag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--mute);margin-right:8px;font-weight:500}
 @media (max-width:900px){.sgrid .card{grid-template-columns:1fr;gap:14px;padding:20px}}
 
 /* sorular: konuşma akışı */
@@ -282,6 +290,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="seg" id="filters" role="group" aria-label="Soru filtresi"></div>
         <span class="count" id="interval-note"></span>
       </div>
+      <div class="row" id="store-filter-row" style="margin:-4px 0 14px" hidden><label for="store-filter" class="sr">Mağaza</label><select id="store-filter" style="max-width:260px"></select></div>
       <div id="qlist"></div>
     </section>
 
@@ -321,21 +330,27 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 
       <div class="card">
         <div class="s-info">
-        <h3>Trendyol bağlantısı <span class="pill" id="ty-pill">-</span></h3>
-        <p class="hint">Satıcı Paneli &gt; Hesap Bilgilerim &gt; Entegrasyon Bilgileri sayfasından alırsın. Güncellerken üç alanı da yeniden gir.</p>
+        <h3>Trendyol mağazaları <span class="pill" id="ty-pill">-</span></h3>
+        <p class="hint">Bilgileri Satıcı Paneli &gt; Hesap Bilgilerim &gt; Entegrasyon Bilgileri sayfasından alırsın. Birden fazla mağazan varsa her birini ayrı ekle; sorular hepsinden çekilir.</p>
         </div>
         <div class="s-body">
+        <div id="store-list"></div>
+        <div class="row" id="store-add-row"><button class="btn alt" id="store-add" type="button">Mağaza ekle</button></div>
+        <div class="store-form" id="store-form" hidden>
+        <div id="sname-wrap"><label for="sname" style="margin-top:0">Mağaza adı</label><input id="sname" name="ty-store-name" type="text" maxlength="60" placeholder="Örn. Ana mağaza" autocomplete="off" data-1p-ignore data-lpignore="true"></div>
         <label for="sid">Satıcı ID</label><input id="sid" name="ty-seller-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true">
         <label for="akey">API Key</label><input id="akey" name="ty-api-key" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
         <label for="asec">API Secret</label><input id="asec" name="ty-api-secret" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
-        <div class="row"><button class="btn" id="save-cred" type="button">Bağlantıyı kaydet</button></div>
+        <p class="hint" id="store-form-hint">Güncellerken API Key ve API Secret'ı yeniden gir.</p>
+        <div class="row"><button class="btn" id="save-cred" type="button">Bağlantıyı kaydet</button><button class="btn alt" id="store-cancel" type="button">Vazgeç</button></div>
+        </div>
         </div>
       </div>
 
       <div class="card">
         <div class="s-info">
         <h3>Anthropic API anahtarı <span class="pill" id="ai-pill">-</span></h3>
-        <p class="hint">Anahtarı console.anthropic.com &gt; API Keys sayfasından alırsın. Cevap üretme ücreti senin Anthropic hesabından düşer. Önce Trendyol bağlantısını kaydet.</p>
+        <p class="hint">Anahtarı console.anthropic.com &gt; API Keys sayfasından alırsın. Cevap üretme ücreti senin Anthropic hesabından düşer. Önce en az bir Trendyol mağazası ekle.</p>
         </div>
         <div class="s-body">
         <label for="claudekey">API anahtarı</label><input id="claudekey" name="anthropic-key" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
@@ -419,7 +434,17 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const LABEL = { pending_review: "Onay bekliyor", sent: "Gönderildi", skipped: "Atlandı", failed: "Hata", new: "İşleniyor" };
 const TABS = ["sorular", "urunler", "ornekler", "ayarlar"];
-const state = { st: null, qs: [], products: [], examples: [], filter: null };
+const state = { st: null, qs: [], products: [], examples: [], filter: null, store: "all" };
+
+// Mağazalar: sunucu "stores" listesi döndürüyorsa çoklu mağaza modu, döndürmüyorsa eski tek bağlantı
+const multiStore = () => !!state.st && Array.isArray(state.st.stores);
+function stores() {
+  const st = state.st; if (!st) return [];
+  if (Array.isArray(st.stores)) return st.stores;
+  return st.connected ? [{ id: null, name: "", seller_id: st.seller_id, connected: true, last_error: st.last_error }] : [];
+}
+const storeName = (s) => (s && (s.name || (s.seller_id ? `Satıcı ${s.seller_id}` : ""))) || "Mağaza";
+const anyConnected = () => stores().some((s) => s.connected);
 
 let toastTimer;
 function toast(msg, isErr) {
@@ -472,22 +497,95 @@ async function refresh() {
 }
 
 function renderStatus() {
-  const st = state.st, pill = $("#conn-pill");
-  const ok = st && st.connected && st.has_anthropic_key;
-  pill.textContent = !st || !st.connected ? "Trendyol bağlı değil" : !st.has_anthropic_key ? "Anthropic anahtarı eksik" : `Satıcı ${st.seller_id} bağlı`;
+  const st = state.st, pill = $("#conn-pill"), list = stores(), conn = list.filter((s) => s.connected);
+  const ok = conn.length > 0 && st.has_anthropic_key;
+  const connText = conn.length === 1 ? `${storeName(conn[0])} bağlı` : `${conn.length} mağaza bağlı`;
+  pill.textContent = !conn.length ? "Trendyol bağlı değil" : !st.has_anthropic_key ? "Anthropic anahtarı eksik" : connText;
   pill.className = "conn " + (ok ? "ok" : "warn");
-  $("#ty-pill").textContent = st && st.connected ? `Satıcı ${st.seller_id}` : "Bağlı değil";
-  $("#ty-pill").className = "pill " + (st && st.connected ? "ok" : "warn");
+  $("#ty-pill").textContent = conn.length ? `${conn.length} bağlı` : "Bağlı değil";
+  $("#ty-pill").className = "pill " + (conn.length ? "ok" : "warn");
   $("#ai-pill").textContent = st && st.has_anthropic_key ? "Kayıtlı" : "Eksik";
   $("#ai-pill").className = "pill " + (st && st.has_anthropic_key ? "ok" : "warn");
   $("#auto").checked = !!(st && st.auto_send);
   const iv = (st && st.check_interval_min) || 15;
   $("#interval").value = String(iv);
   $("#interval-note").textContent = `Yeni sorular ${iv === 60 ? "saatte bir" : iv + " dakikada bir"} otomatik çekilir.`;
+  const errs = multiStore()
+    ? list.filter((s) => s.last_error).map((s) => (list.length > 1 ? `${storeName(s)}: ` : "") + s.last_error)
+    : st && st.last_error ? [st.last_error] : [];
+  if (multiStore() && st.last_error) errs.unshift(st.last_error);
   const b = $("#err-banner");
-  b.hidden = !(st && st.last_error);
-  b.textContent = st && st.last_error ? `Son kontrolde hata: ${st.last_error}` : "";
+  b.hidden = !errs.length;
+  b.textContent = errs.length ? `Son kontrolde hata: ${errs.join(" · ")}` : "";
+  renderStores();
+  renderStoreFilter();
 }
+
+function renderStoreFilter() {
+  const list = stores().filter((s) => s.id != null), row = $("#store-filter-row");
+  row.hidden = list.length < 2;
+  if (row.hidden) { state.store = "all"; return; }
+  if (state.store !== "all" && !list.some((s) => String(s.id) === state.store)) state.store = "all";
+  $("#store-filter").innerHTML = `<option value="all">Tüm mağazalar</option>` +
+    list.map((s) => `<option value="${esc(s.id)}"${String(s.id) === state.store ? " selected" : ""}>${esc(storeName(s))}</option>`).join("");
+}
+$("#store-filter").onchange = (e) => { state.store = e.target.value; renderQuestions(); };
+
+// ---------- Mağazalar (Ayarlar) ----------
+let editingStore; // undefined: form kapalı, null: yeni mağaza, diğer: düzenlenen mağazanın id'si
+function renderStores() {
+  const list = stores(), multi = multiStore(), box = $("#store-list");
+  box.innerHTML = list.length ? `<div class="stores">${list.map((s) => `<div class="store">
+      <div><span class="sn">${esc(storeName(s))}</span><span class="sm-line">Satıcı ID ${esc(s.seller_id)}${s.last_error ? ` · <span style="color:var(--bad)">Hata</span>` : ""}</span></div>
+      <span class="acts"><span class="pill ${s.connected ? "ok" : "warn"}">${s.connected ? "Bağlı" : "Bağlı değil"}</span>
+      <button class="btn alt sm" type="button" data-sedit="${esc(s.id ?? "")}">Düzenle</button>
+      ${multi ? `<button class="btn alt sm" type="button" data-sdel="${esc(s.id)}">Sil</button>` : ""}</span>
+    </div>`).join("")}</div>` : `<p class="note" style="margin-top:0">Henüz mağaza eklenmedi.</p>`;
+  // Eski sunucu tek bağlantı tutar: bağlantı varken yeni mağaza eklenemez, yalnızca düzenlenir
+  $("#store-add-row").hidden = editingStore !== undefined || (!multi && list.length > 0);
+  $("#sname-wrap").hidden = !multi;
+  if (!list.length && editingStore === undefined) openStoreForm(null, false);
+}
+function openStoreForm(id, focus = true) {
+  editingStore = id;
+  const s = id == null ? null : stores().find((x) => String(x.id) === String(id));
+  const solo = id === ""; // eski tek bağlantıyı düzenleme
+  const cur = s || (solo ? stores()[0] : null);
+  $("#store-form").hidden = false; $("#store-add-row").hidden = true;
+  $("#sname").value = cur ? cur.name || "" : "";
+  $("#sid").value = cur ? cur.seller_id || "" : "";
+  $("#akey").value = ""; $("#asec").value = "";
+  $("#store-form-hint").hidden = !cur;
+  $("#store-cancel").hidden = !stores().length;
+  $("#save-cred").textContent = cur ? "Bağlantıyı güncelle" : "Mağazayı ekle";
+  if (focus) (multiStore() ? $("#sname") : $("#sid")).focus();
+}
+function closeStoreForm() {
+  editingStore = undefined;
+  $("#store-form").hidden = true;
+  $("#sname").value = ""; $("#sid").value = ""; $("#akey").value = ""; $("#asec").value = "";
+  renderStores();
+}
+$("#store-add").onclick = () => openStoreForm(null);
+$("#store-cancel").onclick = closeStoreForm;
+$("#store-form").onkeydown = (e) => { if (e.key === "Escape" && stores().length) closeStoreForm(); };
+$("#store-list").onclick = async (ev) => {
+  const t = ev.target;
+  if (t.dataset.sedit !== undefined) { openStoreForm(t.dataset.sedit); return; }
+  if (t.dataset.sdel) {
+    if (t.dataset.armed !== "1") {
+      t.dataset.armed = "1"; t.textContent = "Emin misin?";
+      setTimeout(() => { t.dataset.armed = ""; t.textContent = "Sil"; }, 4000);
+      return;
+    }
+    t.disabled = true;
+    try {
+      await api("delete_store", { store_id: t.dataset.sdel });
+      if (String(editingStore) === t.dataset.sdel) closeStoreForm();
+      toast("Mağaza silindi."); await refresh();
+    } catch (e) { toast(e.message, true); t.disabled = false; }
+  }
+};
 
 // ---------- Sorular ----------
 async function loadQuestions() {
@@ -500,19 +598,21 @@ async function loadQuestions() {
 function fmtDate(s) { return s ? new Date(s).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
 
 function renderQuestions() {
-  const qs = state.qs;
+  const qs = state.store === "all" ? state.qs : state.qs.filter((q) => String(q.store_id) === state.store);
   const n = (s) => qs.filter((q) => q.status === s).length;
   const pending = n("pending_review");
   if (state.filter === null) state.filter = pending > 0 ? "pending_review" : "all";
-  const nb = $("#nav-badge"); nb.textContent = pending; nb.hidden = pending === 0;
+  const allPending = state.qs.filter((q) => q.status === "pending_review").length;
+  const nb = $("#nav-badge"); nb.textContent = allPending; nb.hidden = allPending === 0;
   const defs = [["pending_review", "Onay bekleyen", pending], ["sent", "Gönderilen", n("sent")], ["skipped", "Atlanan", n("skipped")], ["all", "Hepsi", qs.length]];
   $("#filters").innerHTML = defs.map(([k, l, c]) => `<button type="button" data-f="${k}" aria-pressed="${state.filter === k}">${l}<span class="n">${c}</span></button>`).join("");
 
   const box = $("#qlist");
-  if (!state.st || !state.st.connected || !state.st.has_anthropic_key) {
-    box.innerHTML = `<div class="empty"><h3>Kurulum tamamlanmadı</h3><p>Soruları çekebilmek için Trendyol bağlantısını ve Anthropic anahtarını kaydet.</p><a class="btn" href="#ayarlar" style="text-decoration:none;display:inline-block">Ayarlara git</a></div>`;
+  if (!state.st || !anyConnected() || !state.st.has_anthropic_key) {
+    box.innerHTML = `<div class="empty"><h3>Kurulum tamamlanmadı</h3><p>Soruları çekebilmek için en az bir Trendyol mağazası ekle ve Anthropic anahtarını kaydet.</p><a class="btn" href="#ayarlar" style="text-decoration:none;display:inline-block">Ayarlara git</a></div>`;
     return;
   }
+  if (!qs.length && state.store !== "all") { box.innerHTML = `<div class="empty"><h3>Bu mağazada soru yok</h3><p>Başka bir mağaza seç.</p></div>`; return; }
   if (!qs.length) {
     box.innerHTML = `<div class="empty"><h3>Henüz soru yok</h3><p>Trendyol'dan gelen yeni sorular burada görünür. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
     return;
@@ -547,8 +647,10 @@ function questionCard(q) {
   } else {
     reply = `<p class="note err" style="margin:0">${esc(q.error || "Cevap üretilmedi.")}</p>${skipHelp(q)}`;
   }
+  const ss = stores().filter((s) => s.id != null), sto = ss.length > 1 && q.store_id != null ? ss.find((s) => String(s.id) === String(q.store_id)) : null;
+  const tag = sto ? `<span class="stag">${esc(storeName(sto))}</span>` : "";
   return `<article class="thread s-${st}">
-    <header class="thead"><div class="prod"><span class="pname">${esc(q.product_name || "Ürün")}</span>${q.product_main_id ? `<code>${esc(q.product_main_id)}</code>` : ""}</div><span class="pill ${st}">${LABEL[st]}</span></header>
+    <header class="thead"><div class="prod">${tag}<span class="pname">${esc(q.product_name || "Ürün")}</span>${q.product_main_id ? `<code>${esc(q.product_main_id)}</code>` : ""}</div><span class="pill ${st}">${LABEL[st]}</span></header>
     <div class="msg ask"><span class="av" aria-hidden="true">M</span><div><p class="who-line"><b>Müşteri</b><time>${fmtDate(q.asked_at || q.created_at)}</time></p><p class="qtext">${esc(q.question_text)}</p></div></div>
     <div class="msg reply"><span class="av" aria-hidden="true">S</span><div class="bubble"><p class="who-line"><b>${who}</b>${conf}</p>${reply}</div></div>
   </article>`;
@@ -759,13 +861,20 @@ $("#elist").onclick = async (ev) => {
 $("#save-cred").onclick = async (ev) => {
   // Tarayıcı otomatik doldurması e-posta/parola yazmış olabilir: göndermeden önce kontrol et
   if (!/^\d{1,15}$/.test($("#sid").value.trim())) { toast("Satıcı ID yalnızca rakamlardan oluşur. Alanları kontrol et.", true); return; }
-  const b = ev.currentTarget; b.disabled = true; b.textContent = "Trendyol'da doğrulanıyor…";
+  if (!$("#akey").value.trim() || !$("#asec").value.trim()) { toast("API Key ve API Secret boş olamaz.", true); return; }
+  const multi = multiStore(), name = $("#sname").value.trim(), sid = $("#sid").value.trim();
+  const isNew = editingStore === null || editingStore === undefined;
+  if (multi && isNew && stores().some((s) => String(s.seller_id) === sid)) { toast("Bu satıcı ID ile bir mağaza zaten ekli. Güncellemek için Düzenle'yi kullan.", true); return; }
+  const body = { seller_id: sid, api_key: $("#akey").value, api_secret: $("#asec").value };
+  if (multi) { body.name = name; if (!isNew && editingStore !== "") body.store_id = editingStore; }
+  const b = ev.currentTarget, label = b.textContent; b.disabled = true; b.textContent = "Trendyol'da doğrulanıyor…";
   try {
-    await api("save_credentials", { seller_id: $("#sid").value, api_key: $("#akey").value, api_secret: $("#asec").value });
-    $("#akey").value = ""; $("#asec").value = "";
-    toast("Trendyol bağlantısı doğrulandı ve kaydedildi."); await refresh();
-  } catch (e) { toast(e.message, true); }
-  b.disabled = false; b.textContent = "Bağlantıyı kaydet";
+    await api("save_credentials", body);
+    closeStoreForm();
+    toast(isNew ? "Mağaza doğrulandı ve eklendi." : "Mağaza bağlantısı doğrulandı ve güncellendi."); await refresh();
+    b.textContent = "Bağlantıyı kaydet";
+  } catch (e) { toast(e.message, true); b.textContent = label; }
+  b.disabled = false;
 };
 $("#save-claude").onclick = async (ev) => {
   const b = ev.currentTarget; b.disabled = true; b.textContent = "Anthropic'te doğrulanıyor…";
