@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AvF8eXn/0crrBxEcTe0pcQwZUhYsex1Fmn31Wjbh2iU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SjI9qXzz10BIYuLtgHUTXZqFcWMw4XQVMU3Jw0N7U6k=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soru Asistanı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -300,13 +300,15 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <h3 id="pform-title">Yeni ürün ekle</h3>
         <p class="hint">Ürün kodu Trendyol'daki <code>product_main_id</code> (Model Kodu) ile birebir aynı olmalı. Var olan bir kodu girersen bilgisi güncellenir.</p>
         <label for="pid">Ürün kodu</label><input id="pid" type="text" autocomplete="off">
+        <label for="phb">Hepsiburada stok kodları <small style="color:var(--mute);font-weight:400">(isteğe bağlı)</small></label><input id="phb" type="text" autocomplete="off" placeholder="Örn. 2020231222345, HBV00000W9JTL">
+        <p class="hint" style="margin-top:4px">Hepsiburada'daki stok kodu ya da HB kodu. Birden fazlaysa (beden, renk) virgülle ayır.</p>
         <label for="pinfo">Ürün bilgisi</label><textarea id="pinfo" maxlength="20000"></textarea>
         <div class="row"><button class="btn" id="psave" type="button">Ürünü kaydet</button><button class="btn alt" id="pcancel" type="button">Vazgeç</button></div>
       </div>
 
       <div class="card">
         <h3>CSV ile ürün yükle</h3>
-        <p class="hint">Sütunlar: <code>product_main_id</code> ve <code>info</code>. Aynı <code>product_main_id</code> tekrar yüklenirse güncellenir. Excel'den "CSV UTF-8" olarak kaydet.</p>
+        <p class="hint">Sütunlar: <code>product_main_id</code> ve <code>info</code>; isteğe bağlı <code>hb_codes</code> (Hepsiburada stok kodları, virgülle ayrılmış). Aynı <code>product_main_id</code> tekrar yüklenirse güncellenir. Excel'den "CSV UTF-8" olarak kaydet.</p>
         <div class="row"><input id="csv" type="file" accept=".csv,text/csv"></div>
       </div>
       <input id="psearch" type="search" placeholder="Ürün ara (kod veya bilgi)" aria-label="Ürün ara">
@@ -330,18 +332,20 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 
       <div class="card">
         <div class="s-info">
-        <h3>Trendyol mağazaları <span class="pill" id="ty-pill">-</span></h3>
-        <p class="hint">Bilgileri Satıcı Paneli &gt; Hesap Bilgilerim &gt; Entegrasyon Bilgileri sayfasından alırsın. Birden fazla mağazan varsa her birini ayrı ekle; sorular hepsinden çekilir.</p>
+        <h3>Mağazalar <span class="pill" id="ty-pill">-</span></h3>
+        <p class="hint">Trendyol ve Hepsiburada mağazalarını ekleyebilirsin; sorular hepsinden çekilir. Bilgilerin nereden alınacağı, mağaza eklerken platform seçince yazar.</p>
         </div>
         <div class="s-body">
         <div id="store-list"></div>
         <div class="row" id="store-add-row"><button class="btn alt" id="store-add" type="button">Mağaza ekle</button></div>
         <div class="store-form" id="store-form" hidden>
-        <div id="sname-wrap"><label for="sname" style="margin-top:0">Mağaza adı</label><input id="sname" name="ty-store-name" type="text" maxlength="60" placeholder="Örn. Ana mağaza" autocomplete="off" data-1p-ignore data-lpignore="true"></div>
-        <label for="sid">Satıcı ID</label><input id="sid" name="ty-seller-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true">
-        <label for="akey">API Key</label><input id="akey" name="ty-api-key" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
-        <label for="asec">API Secret</label><input id="asec" name="ty-api-secret" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
-        <p class="hint" id="store-form-hint">Güncellerken API Key ve API Secret'ı yeniden gir.</p>
+        <div id="splat-wrap"><label for="splat" style="margin-top:0">Platform</label><select id="splat"><option value="trendyol">Trendyol</option><option value="hepsiburada">Hepsiburada</option></select></div>
+        <div id="sname-wrap"><label for="sname">Mağaza adı</label><input id="sname" name="ty-store-name" type="text" maxlength="60" placeholder="Örn. Ana mağaza" autocomplete="off" data-1p-ignore data-lpignore="true"></div>
+        <label for="sid">Satıcı ID</label><input id="sid" name="ty-seller-id" type="text" inputmode="numeric" autocomplete="off" data-1p-ignore data-lpignore="true">
+        <label for="akey" id="akey-label">API Key</label><input id="akey" name="ty-api-key" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
+        <label for="asec" id="asec-label">API Secret</label><input id="asec" name="ty-api-secret" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
+        <p class="hint" id="store-form-plat-hint"></p>
+        <p class="hint" id="store-form-hint">Güncellerken anahtarları yeniden gir.</p>
         <div class="row"><button class="btn" id="save-cred" type="button">Bağlantıyı kaydet</button><button class="btn alt" id="store-cancel" type="button">Vazgeç</button></div>
         </div>
         </div>
@@ -350,7 +354,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="card">
         <div class="s-info">
         <h3>Anthropic API anahtarı <span class="pill" id="ai-pill">-</span></h3>
-        <p class="hint">Anahtarı console.anthropic.com &gt; API Keys sayfasından alırsın. Cevap üretme ücreti senin Anthropic hesabından düşer. Önce en az bir Trendyol mağazası ekle.</p>
+        <p class="hint">Anahtarı console.anthropic.com &gt; API Keys sayfasından alırsın. Cevap üretme ücreti senin Anthropic hesabından düşer. Önce en az bir mağaza ekle.</p>
         </div>
         <div class="s-body">
         <label for="claudekey">API anahtarı</label><input id="claudekey" name="anthropic-key" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true">
@@ -361,7 +365,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="card">
         <div class="s-info">
         <h3>Kontrol sıklığı</h3>
-        <p class="hint">Yeni soruların Trendyol'dan ne sıklıkla çekileceği. Sık kontrol cevabı hızlandırır ama Trendyol'a daha çok istek gönderir; çoğu mağaza için 5 dakika yeterlidir.</p>
+        <p class="hint">Yeni soruların mağazalarından ne sıklıkla çekileceği. Sık kontrol cevabı hızlandırır ama pazaryerine daha çok istek gönderir; çoğu mağaza için 5 dakika yeterlidir.</p>
         </div>
         <div class="s-body">
         <label for="interval">Kontrol aralığı</label>
@@ -443,6 +447,10 @@ function stores() {
   if (Array.isArray(st.stores)) return st.stores;
   return st.connected ? [{ id: null, name: "", seller_id: st.seller_id, connected: true, last_error: st.last_error }] : [];
 }
+const PLAT = { trendyol: "Trendyol", hepsiburada: "Hepsiburada" };
+const platOf = (s) => (s && s.platform) || "trendyol";
+const HB_MERCHANT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const parseCodes = (v) => [...new Set(String(v ?? "").split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean))].slice(0, 200);
 const storeName = (s) => (s && (s.name || (s.seller_id ? `Satıcı ${s.seller_id}` : ""))) || "Mağaza";
 const anyConnected = () => stores().some((s) => s.connected);
 
@@ -536,7 +544,7 @@ let editingStore; // undefined: form kapalı, null: yeni mağaza, diğer: düzen
 function renderStores() {
   const list = stores(), multi = multiStore(), box = $("#store-list");
   box.innerHTML = list.length ? `<div class="stores">${list.map((s) => `<div class="store">
-      <div><span class="sn">${esc(storeName(s))}</span><span class="sm-line">Satıcı ID ${esc(s.seller_id)}${s.last_error ? ` · <span style="color:var(--bad)">Hata</span>` : ""}</span></div>
+      <div><span class="sn">${esc(storeName(s))}</span><span class="sm-line">${PLAT[platOf(s)]} · Satıcı ID ${esc(s.seller_id)}${s.integrator ? ` · ${esc(s.integrator)}` : ""}${s.last_error ? ` · <span style="color:var(--bad)">Hata</span>` : ""}</span></div>
       <span class="acts"><span class="pill ${s.connected ? "ok" : "warn"}">${s.connected ? "Bağlı" : "Bağlı değil"}</span>
       <button class="btn alt sm" type="button" data-sedit="${esc(s.id ?? "")}">Düzenle</button>
       ${multi ? `<button class="btn alt sm" type="button" data-sdel="${esc(s.id)}">Sil</button>` : ""}</span>
@@ -553,13 +561,29 @@ function openStoreForm(id, focus = true) {
   const cur = s || (solo ? stores()[0] : null);
   $("#store-form").hidden = false; $("#store-add-row").hidden = true;
   $("#sname").value = cur ? cur.name || "" : "";
+  $("#splat").value = platOf(cur); $("#splat").disabled = !!cur;
+  $("#splat-wrap").hidden = !multiStore();
+  setPlatformFields();
   $("#sid").value = cur ? cur.seller_id || "" : "";
-  $("#akey").value = ""; $("#asec").value = "";
+  $("#akey").value = cur && platOf(cur) === "hepsiburada" ? cur.integrator || "" : ""; $("#asec").value = "";
   $("#store-form-hint").hidden = !cur;
   $("#store-cancel").hidden = !stores().length;
   $("#save-cred").textContent = cur ? "Bağlantıyı güncelle" : "Mağazayı ekle";
   if (focus) (multiStore() ? $("#sname") : $("#sid")).focus();
 }
+function setPlatformFields() {
+  const hb = $("#splat").value === "hepsiburada";
+  $("#sid").inputMode = hb ? "text" : "numeric";
+  $("#sid").placeholder = hb ? "Örn. 5cce9dbc-e55a-…" : "";
+  $("#akey-label").textContent = hb ? "Entegratör adı" : "API Key";
+  $("#akey").type = hb ? "text" : "password";
+  $("#akey").placeholder = hb ? "Örn. non_dev" : "";
+  $("#asec-label").textContent = hb ? "Servis anahtarı" : "API Secret";
+  $("#store-form-plat-hint").innerHTML = hb
+    ? "Satıcı Paneli &gt; Bilgilerim &gt; Entegrasyon &gt; Entegratör Bilgileri. Entegratör adı ile servis anahtarı <b>aynı entegratörün</b> satırından alınmalı. Başka bir firmanın kullandığı entegratörün anahtarını yenileme; o firmanın bağlantısı kopar."
+    : "Satıcı Paneli &gt; Hesap Bilgilerim &gt; Entegrasyon Bilgileri sayfasından alırsın.";
+}
+$("#splat").onchange = () => { setPlatformFields(); $("#sid").value = ""; $("#akey").value = ""; };
 function closeStoreForm() {
   editingStore = undefined;
   $("#store-form").hidden = true;
@@ -609,12 +633,12 @@ function renderQuestions() {
 
   const box = $("#qlist");
   if (!state.st || !anyConnected() || !state.st.has_anthropic_key) {
-    box.innerHTML = `<div class="empty"><h3>Kurulum tamamlanmadı</h3><p>Soruları çekebilmek için en az bir Trendyol mağazası ekle ve Anthropic anahtarını kaydet.</p><a class="btn" href="#ayarlar" style="text-decoration:none;display:inline-block">Ayarlara git</a></div>`;
+    box.innerHTML = `<div class="empty"><h3>Kurulum tamamlanmadı</h3><p>Soruları çekebilmek için en az bir mağaza ekle ve Anthropic anahtarını kaydet.</p><a class="btn" href="#ayarlar" style="text-decoration:none;display:inline-block">Ayarlara git</a></div>`;
     return;
   }
   if (!qs.length && state.store !== "all") { box.innerHTML = `<div class="empty"><h3>Bu mağazada soru yok</h3><p>Başka bir mağaza seç.</p></div>`; return; }
   if (!qs.length) {
-    box.innerHTML = `<div class="empty"><h3>Henüz soru yok</h3><p>Trendyol'dan gelen yeni sorular burada görünür. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
+    box.innerHTML = `<div class="empty"><h3>Henüz soru yok</h3><p>Mağazalarına gelen yeni sorular burada görünür. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
     return;
   }
   const list = state.filter === "all" ? qs : qs.filter((q) => q.status === state.filter);
@@ -625,12 +649,14 @@ function renderQuestions() {
 function skipHelp(q) {
   if (q.status !== "skipped" && q.status !== "failed") return "";
   const missing = (q.error || "").includes("Ürün bilgisi bulunamadı");
-  const has = state.products.some((p) => p.product_main_id === q.product_main_id);
+  const sto = stores().find((s) => String(s.id) === String(q.store_id)), hbq = platOf(sto) === "hepsiburada";
+  const has = state.products.some((p) => p.product_main_id === q.product_main_id || (p.hb_codes || []).includes(q.product_main_id));
   let why = "";
-  if (missing) why = !q.product_main_id ? "Trendyol bu soruya ürün kodu göndermedi, eşleştirilemedi."
+  if (missing) why = !q.product_main_id ? `${PLAT[platOf(sto)]} bu soruya ürün kodu göndermedi, eşleştirilemedi.`
     : has ? `<code>${esc(q.product_main_id)}</code> artık Ürünler listesinde. Yeniden dene'ye basınca cevap hazırlanır.`
+    : hbq ? `<code>${esc(q.product_main_id)}</code> Hepsiburada stok kodu hiçbir ürüne eklenmemiş. Ürünü düzenleyip bu kodu "Hepsiburada stok kodları" alanına ekle, sonra yeniden dene.`
     : `<code>${esc(q.product_main_id)}</code> kodlu ürün Ürünler listesinde yok. Ekleyip yeniden dene.`;
-  const add = missing && q.product_main_id && !has ? `<button class="btn alt sm" type="button" data-addp="${esc(q.product_main_id)}">Ürünü ekle</button>` : "";
+  const add = missing && q.product_main_id && !has ? `<button class="btn alt sm" type="button" data-addp="${esc(q.product_main_id)}" data-hb="${hbq ? 1 : ""}">${hbq ? "Kodu bir ürüne ekle" : "Ürünü ekle"}</button>` : "";
   return `${why ? `<p class="note">${why}</p>` : ""}<div class="row" style="margin-top:10px">${add}<button class="btn sm" type="button" data-retry="${q.id}">Yeniden dene</button></div>`;
 }
 
@@ -648,9 +674,11 @@ function questionCard(q) {
     reply = `<p class="note err" style="margin:0">${esc(q.error || "Cevap üretilmedi.")}</p>${skipHelp(q)}`;
   }
   const ss = stores().filter((s) => s.id != null), sto = ss.length > 1 && q.store_id != null ? ss.find((s) => String(s.id) === String(q.store_id)) : null;
-  const tag = sto ? `<span class="stag">${esc(storeName(sto))}</span>` : "";
+  const anyHb = ss.some((s) => platOf(s) === "hepsiburada");
+  const tag = sto ? `<span class="stag">${anyHb ? PLAT[platOf(sto)] + " · " : ""}${esc(storeName(sto))}</span>` : "";
+  const due = q.expire_at && (st === "pending_review" || st === "new") ? `<span class="stag" style="background:var(--warn-bg);color:var(--warn)" title="Bu tarihten sonra Hepsiburada cevap kabul etmez">Son cevap ${fmtDate(q.expire_at)}</span>` : "";
   return `<article class="thread s-${st}">
-    <header class="thead"><div class="prod">${tag}<span class="pname">${esc(q.product_name || "Ürün")}</span>${q.product_main_id ? `<code>${esc(q.product_main_id)}</code>` : ""}</div><span class="pill ${st}">${LABEL[st]}</span></header>
+    <header class="thead"><div class="prod">${tag}${due}<span class="pname">${esc(q.product_name || "Ürün")}</span>${q.product_main_id ? `<code>${esc(q.product_main_id)}</code>` : ""}</div><span class="pill ${st}">${LABEL[st]}</span></header>
     <div class="msg ask"><span class="av" aria-hidden="true">M</span><div><p class="who-line"><b>Müşteri</b><time>${fmtDate(q.asked_at || q.created_at)}</time></p><p class="qtext">${esc(q.question_text)}</p></div></div>
     <div class="msg reply"><span class="av" aria-hidden="true">S</span><div class="bubble"><p class="who-line"><b>${who}</b>${conf}</p>${reply}</div></div>
   </article>`;
@@ -667,7 +695,8 @@ $("#qlist").onclick = async (ev) => {
   const t = ev.target;
   if (t.dataset.addp) {
     location.hash = "#urunler"; showTab();
-    openForm(t.dataset.addp, "", false); $("#pinfo").focus();
+    if (t.dataset.hb) { $("#psearch").value = ""; renderProducts(); openForm("", "", false, t.dataset.addp); $("#pid").focus(); }
+    else { openForm(t.dataset.addp, "", false); $("#pinfo").focus(); }
     return;
   }
   if (t.dataset.retry) {
@@ -699,7 +728,7 @@ $("#check-now").onclick = async (ev) => {
 
 // ---------- Ürünler ----------
 async function loadProducts() {
-  const { data, error } = await sb.from("products").select("product_main_id,info").order("product_main_id").limit(500);
+  const { data, error } = await sb.from("products").select("product_main_id,info,hb_codes").order("product_main_id").limit(500);
   if (error) { toast(error.message, true); return; }
   state.products = data; renderProducts();
 }
@@ -707,11 +736,11 @@ async function loadProducts() {
 function renderProducts() {
   const all = state.products, q = $("#psearch").value.trim().toLowerCase();
   $("#pcount").textContent = all.length;
-  const list = q ? all.filter((p) => [p.product_main_id, p.info].some((v) => String(v ?? "").toLowerCase().includes(q))) : all;
+  const list = q ? all.filter((p) => [p.product_main_id, p.info, (p.hb_codes || []).join(" ")].some((v) => String(v ?? "").toLowerCase().includes(q))) : all;
   const box = $("#plist");
   if (!all.length) { box.innerHTML = `<div class="empty"><h3>Henüz ürün yok</h3><p>"Ürün ekle" ile elle ekle ya da CSV yükle. Asistan, ürünü burada bulamazsa soruyu cevaplamadan atlar.</p></div>`; return; }
   if (!list.length) { box.innerHTML = `<div class="empty"><h3>Eşleşen ürün yok</h3><p>Aramayı değiştir.</p></div>`; return; }
-  box.innerHTML = `<div class="plist">${list.map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><span class="i">${esc(String(p.info ?? "").slice(0, 200))}</span><span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span></div>`).join("")}</div>`;
+  box.innerHTML = `<div class="plist">${list.map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><span class="i">${(p.hb_codes || []).length ? `<span class="stag">HB: ${esc(p.hb_codes.slice(0, 3).join(", "))}${p.hb_codes.length > 3 ? ` +${p.hb_codes.length - 3}` : ""}</span>` : ""}${esc(String(p.info ?? "").slice(0, 200))}</span><span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span></div>`).join("")}</div>`;
 }
 $("#psearch").oninput = renderProducts;
 
@@ -719,7 +748,7 @@ $("#plist").onclick = async (ev) => {
   const t = ev.target;
   if (t.dataset.edit) {
     const p = state.products.find((x) => x.product_main_id === t.dataset.edit); if (!p) return;
-    openForm(p.product_main_id, p.info, true); $("#pinfo").focus();
+    openForm(p.product_main_id, p.info, true, (p.hb_codes || []).join(", ")); $("#pinfo").focus();
     return;
   }
   if (t.dataset.del) {
@@ -734,15 +763,15 @@ $("#plist").onclick = async (ev) => {
   }
 };
 
-function openForm(id, info, editing) {
+function openForm(id, info, editing, hb = "") {
   $("#pform").hidden = false;
-  $("#pid").value = id; $("#pinfo").value = info; $("#pid").readOnly = !!editing;
+  $("#pid").value = id; $("#pinfo").value = info; $("#phb").value = hb; $("#pid").readOnly = !!editing;
   $("#pform-title").textContent = editing ? "Ürünü düzenle" : "Yeni ürün ekle";
   $("#pform").scrollIntoView({ block: "center" });
 }
 function closeForm() {
   $("#pform").hidden = true;
-  $("#pid").value = ""; $("#pinfo").value = ""; $("#pid").readOnly = false;
+  $("#pid").value = ""; $("#pinfo").value = ""; $("#phb").value = ""; $("#pid").readOnly = false;
 }
 $("#padd").onclick = () => { openForm("", "", false); $("#pid").focus(); };
 $("#pcancel").onclick = closeForm;
@@ -754,7 +783,7 @@ $("#psave").onclick = async (ev) => {
   try {
     const { data: { session } } = await sb.auth.getSession();
     const had = state.products.some((p) => p.product_main_id === id);
-    const { error } = await sb.from("products").upsert({ user_id: session.user.id, product_main_id: id, info }, { onConflict: "user_id,product_main_id" });
+    const { error } = await sb.from("products").upsert({ user_id: session.user.id, product_main_id: id, info, hb_codes: parseCodes($("#phb").value) }, { onConflict: "user_id,product_main_id" });
     if (error) throw error;
     toast(had ? "Ürün güncellendi." : "Ürün eklendi.");
     closeForm();
@@ -790,7 +819,7 @@ $("#csv").onchange = async (ev) => {
     const { data: { session } } = await sb.auth.getSession();
     const recs = rows.map((r) => { const o = {}; h.forEach((k, i) => (o[k] = (r[i] ?? "").trim())); return o; })
       .filter((o) => o.product_main_id && o.info)
-      .map((o) => ({ user_id: session.user.id, product_main_id: o.product_main_id, info: o.info }));
+      .map((o) => ({ user_id: session.user.id, product_main_id: o.product_main_id, info: o.info, ...(h.includes("hb_codes") ? { hb_codes: parseCodes(o.hb_codes) } : {}) }));
     if (!recs.length) throw new Error("Geçerli satır bulunamadı");
     for (let i = 0; i < recs.length; i += 200) {
       const { error } = await sb.from("products").upsert(recs.slice(i, i + 200), { onConflict: "user_id,product_main_id" });
@@ -860,14 +889,16 @@ $("#elist").onclick = async (ev) => {
 // ---------- Ayarlar ----------
 $("#save-cred").onclick = async (ev) => {
   // Tarayıcı otomatik doldurması e-posta/parola yazmış olabilir: göndermeden önce kontrol et
-  if (!/^\d{1,15}$/.test($("#sid").value.trim())) { toast("Satıcı ID yalnızca rakamlardan oluşur. Alanları kontrol et.", true); return; }
-  if (!$("#akey").value.trim() || !$("#asec").value.trim()) { toast("API Key ve API Secret boş olamaz.", true); return; }
+  const platform = $("#splat").value, hb = platform === "hepsiburada";
+  if (!hb && !/^\d{1,15}$/.test($("#sid").value.trim())) { toast("Satıcı ID yalnızca rakamlardan oluşur. Alanları kontrol et.", true); return; }
+  if (hb && !HB_MERCHANT_RE.test($("#sid").value.trim())) { toast("Hepsiburada Satıcı ID'si tireli uzun bir koddur (ör. 5cce9dbc-e55a-…).", true); return; }
+  if (!$("#akey").value.trim() || !$("#asec").value.trim()) { toast(hb ? "Entegratör adı ve servis anahtarı boş olamaz." : "API Key ve API Secret boş olamaz.", true); return; }
   const multi = multiStore(), name = $("#sname").value.trim(), sid = $("#sid").value.trim();
   const isNew = editingStore === null || editingStore === undefined;
   if (multi && isNew && stores().some((s) => String(s.seller_id) === sid)) { toast("Bu satıcı ID ile bir mağaza zaten ekli. Güncellemek için Düzenle'yi kullan.", true); return; }
-  const body = { seller_id: sid, api_key: $("#akey").value, api_secret: $("#asec").value };
-  if (multi) { body.name = name; if (!isNew && editingStore !== "") body.store_id = editingStore; }
-  const b = ev.currentTarget, label = b.textContent; b.disabled = true; b.textContent = "Trendyol'da doğrulanıyor…";
+  const body = { seller_id: sid, api_key: $("#akey").value.trim(), api_secret: $("#asec").value.trim() };
+  if (multi) { body.name = name; body.platform = platform; if (!isNew && editingStore !== "") body.store_id = editingStore; }
+  const b = ev.currentTarget, label = b.textContent; b.disabled = true; b.textContent = `${PLAT[platform]}'da doğrulanıyor…`;
   try {
     await api("save_credentials", body);
     closeStoreForm();
