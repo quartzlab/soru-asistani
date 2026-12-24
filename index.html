@@ -282,7 +282,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   <main>
     <section id="tab-sorular">
       <div class="page-head">
-        <div><h2>Sorular</h2><p>Taslak cevabı kontrol et, gerekirse düzelt ve gönder. Asistan bilmediği soruyu atlar; onu buradan kendin yanıtlayabilirsin.</p></div>
+        <div><h2>Sorular</h2><p>Taslak cevabı kontrol et, gerekirse düzelt ve gönder. Asistan bilmediği soruyu atlar; onu buradan kendin yanıtlayabilirsin. Yanıtlananlardan yalnızca son 24 saatte gelenler gösterilir.</p></div>
         <div class="head-actions"><span class="conn" id="conn-pill">Yükleniyor</span><a class="btn alt" href="#ornekler">Örnekler</a><button class="btn" id="check-now" type="button">Şimdi kontrol et</button></div>
       </div>
       <div class="banner" id="err-banner" hidden></div>
@@ -617,10 +617,30 @@ $("#store-list").onclick = async (ev) => {
 };
 
 // ---------- Sorular ----------
+// Yanıtlanmamış sorular tarihe bakılmadan hep görünür; yanıtlananlardan yalnızca son 24 saatte sorulanlar.
+// Eskiler silinmez, gizlenir.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const askedAt = (q) => new Date(q.asked_at || q.created_at).getTime();
+async function fetchAllQuestions(narrow) {
+  const all = [];
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await narrow(sb.from("questions").select("*")).order("created_at", { ascending: false }).order("id").range(from, from + 499);
+    if (error) throw error;
+    all.push(...data);
+    if (data.length < 500) return all;
+  }
+}
 async function loadQuestions() {
-  const { data, error } = await sb.from("questions").select("*").order("created_at", { ascending: false }).limit(100);
-  if (error) { toast(error.message, true); return; }
-  state.qs = data;
+  const since = Date.now() - DAY_MS;
+  try {
+    // created_at (panele düştüğü an) sorulma zamanından önce olamaz: sunucuda ona göre daralt, burada asked_at'e göre süz
+    const [open, sent] = await Promise.all([
+      fetchAllQuestions((q) => q.neq("status", "sent")),
+      fetchAllQuestions((q) => q.eq("status", "sent").gte("created_at", new Date(since).toISOString())),
+    ]);
+    const byId = new Map([...open, ...sent.filter((q) => askedAt(q) >= since)].map((q) => [q.id, q]));
+    state.qs = [...byId.values()].sort((a, b) => askedAt(b) - askedAt(a));
+  } catch (e) { toast(e.message, true); return; }
   renderQuestions();
 }
 
@@ -643,7 +663,7 @@ function renderQuestions() {
   }
   if (!qs.length && state.store !== "all") { box.innerHTML = `<div class="empty"><h3>Bu mağazada soru yok</h3><p>Başka bir mağaza seç.</p></div>`; return; }
   if (!qs.length) {
-    box.innerHTML = `<div class="empty"><h3>Henüz soru yok</h3><p>Mağazalarına gelen yeni sorular burada görünür. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
+    box.innerHTML = `<div class="empty"><h3>Gösterilecek soru yok</h3><p>Mağazalarına gelen yeni sorular burada görünür, 24 saatten eski yanıtlanmış sorular gizlenir. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
     return;
   }
   const list = state.filter === "all" ? qs : qs.filter((q) => q.status === state.filter);
