@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gU2O4VjEDAYlJVdzXe9rxcbzfomf0EdTdnYQJp9Tbeg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c4DyQMRpwZeHIxPY0ez16ME3FRP09BXrxhRn93uNH5w=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soru Asistanı</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Soru Asistanı">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Manrope:wght@600..700&family=Source+Code+Pro:wght@400..500&display=swap" rel="stylesheet">
 <style>
@@ -394,6 +398,17 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 
       <div class="card">
         <div class="s-info">
+        <h3>Bildirimler <span class="pill" id="push-pill">-</span></h3>
+        <p class="hint">Onayını bekleyen, atlanan ya da hata veren yeni soru olduğunda bu cihaza bildirim gelir. Asistanın kendi gönderdiği cevaplar için gelmez.</p>
+        </div>
+        <div class="s-body">
+        <p class="note" id="push-note" hidden></p>
+        <div class="row"><button class="btn" id="push-toggle" type="button" hidden>Bildirimleri aç</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="s-info">
         <h3>İki adımlı doğrulama <span class="pill" id="mfa-pill">-</span></h3>
         <p class="hint">Açıkken girişte parolana ek olarak Google Authenticator gibi bir uygulamanın ürettiği 6 haneli kod istenir.</p>
         </div>
@@ -511,7 +526,7 @@ async function refresh() {
   $("#pending").hidden = !waiting; $("#app").hidden = waiting;
   if (waiting) return;
   renderStatus();
-  await Promise.all([loadProducts(), loadQuestions(), loadExamples(), renderMfa()]);
+  await Promise.all([loadProducts(), loadQuestions(), loadExamples(), renderMfa(), renderPush()]);
 }
 
 function renderStatus() {
@@ -1031,6 +1046,58 @@ $("#auto").onchange = (e) => api("set_auto_send", { value: e.target.checked })
   .then(() => toast(e.target.checked ? "Otomatik gönderim açıldı." : "Otomatik gönderim kapatıldı."))
   .catch((x) => { e.target.checked = !e.target.checked; toast(x.message, true); });
 
+// ---------- Bildirimler ----------
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isInstalled = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const swReady = canPush ? navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+const pushSub = async () => { const reg = await swReady; return reg ? reg.pushManager.getSubscription() : null; };
+let pushSynced = false, pushOn = false;
+async function renderPush() {
+  const sub = await pushSub().catch(() => null), denied = canPush && Notification.permission === "denied";
+  const on = pushOn = !!sub && !denied;
+  $("#push-pill").textContent = on ? "Açık" : "Kapalı"; $("#push-pill").className = "pill " + (on ? "ok" : "warn");
+  const note = isApple && !isInstalled ? "iPhone'da bildirim yalnızca ana ekrandaki uygulamaya gelir. Bu sayfayı Safari'de aç, Paylaş > Ana Ekrana Ekle'yi seç, uygulamayı ana ekrandan açıp buraya dön."
+    : !canPush ? "Bu cihaz bildirimleri desteklemiyor. iPhone'da iOS 16.4 ya da daha yeni bir sürüm gerekir."
+    : denied ? "Bildirim izni kapalı. Telefonun Ayarlar > Bildirimler > Soru Asistanı bölümünden (bilgisayarda tarayıcının site ayarlarından) izin ver, sonra uygulamayı yeniden aç." : "";
+  $("#push-note").textContent = note; $("#push-note").hidden = !note;
+  const b = $("#push-toggle"); b.hidden = !!note; b.textContent = on ? "Bu cihazda kapat" : "Bildirimleri aç"; b.className = on ? "btn alt" : "btn";
+  // Cihaz sunucudaki listeden düşmüşse sessizce geri ekle
+  if (on && !pushSynced) { pushSynced = true; api("push_subscribe", { subscription: sub.toJSON() }).catch(() => { pushSynced = false; }); }
+}
+async function enablePush() {
+  // iPhone izin penceresini yalnızca dokunuşun hemen ardından açar: önce izin, sonra diğerleri
+  if (await Notification.requestPermission() !== "granted") throw new Error("Bildirim izni verilmedi.");
+  const [reg, { key }] = await Promise.all([swReady, api("push_key")]);
+  if (!reg) throw new Error("Bildirimler başlatılamadı. Uygulamayı kapatıp yeniden aç.");
+  const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+  const raw = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+  try {
+    const r = await api("push_subscribe", { subscription: sub.toJSON(), welcome: true });
+    pushSynced = true;
+    return r.delivered;
+  } catch (e) { await sub.unsubscribe(); throw e; }
+}
+async function disablePush() {
+  const sub = await pushSub(); if (!sub) return;
+  await sub.unsubscribe(); pushSynced = false;
+  await api("push_unsubscribe", { endpoint: sub.endpoint }).catch(() => {}); // Ulaşılamazsa sunucu ilk gönderimde cihazı kendisi siler
+}
+$("#push-toggle").onclick = async (ev) => {
+  const b = ev.currentTarget; b.disabled = true;
+  try {
+    if (pushOn) { await disablePush(); toast("Bu cihazda bildirimler kapatıldı."); }
+    else if (await enablePush()) toast("Bildirimler açıldı. Birazdan bir deneme bildirimi gelecek.");
+    else toast("Bildirimler açıldı ama deneme bildirimi gönderilemedi.", true);
+  } catch (e) { toast(e.message, true); }
+  await renderPush(); b.disabled = false;
+};
+if (canPush) navigator.serviceWorker.addEventListener("message", (e) => {
+  if (e.data !== "sorular" || $("#app").hidden) return;
+  location.hash = "#sorular"; state.filter = null; loadQuestions();
+});
+
 // ---------- İki adımlı doğrulama ----------
 let mfaPending = null;
 async function renderMfa() {
@@ -1106,7 +1173,11 @@ $("#signup").onclick = async () => {
   const { error } = await sb.auth.signUp({ email: $("#email").value, password: $("#pass").value });
   $("#auth-msg").textContent = error ? error.message : "Kayıt oluşturuldu. E-postandaki doğrulama bağlantısına tıkla, sonra giriş yap.";
 };
-$("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logout4").onclick = async () => { await sb.auth.signOut(); };
+$("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logout4").onclick = async () => {
+  // Çıkış yapılan cihaza soru bildirimi gitmesin; takılırsa çıkışı bekletmesin
+  await Promise.race([disablePush().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]);
+  await sb.auth.signOut();
+};
 $("#recheck").onclick = refresh;
 
 // ---------- Parola ----------
