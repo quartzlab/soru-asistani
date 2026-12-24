@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3VrK01rNWKFB1PdERYiQEHTJaxjoS/QEZCFAOTMZS+g=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Ww+QUHP6vkJeAIc6hZ6wXtLGdGCRqspi5LKSscriKA=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soru Asistanı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -655,7 +655,8 @@ function skipHelp(q) {
   if (q.status !== "skipped" && q.status !== "failed") return "";
   const missing = (q.error || "").includes("Ürün bilgisi bulunamadı");
   const sto = stores().find((s) => String(s.id) === String(q.store_id)), hbq = platOf(sto) === "hepsiburada";
-  const has = state.products.some((p) => p.product_main_id === q.product_main_id || (p.hb_codes || []).includes(q.product_main_id));
+  const code = String(q.product_main_id ?? ""), bare = code.replace(/^HK(?=\d{8,}$)/i, "");
+  const has = state.products.some((p) => p.product_main_id === code || (p.hb_codes || []).includes(code) || (hbq && ((p.barcodes || []).includes(code) || (p.barcodes || []).includes(bare))));
   let why = "";
   if (missing) why = !q.product_main_id ? `${PLAT[platOf(sto)]} bu soruya ürün kodu göndermedi, eşleştirilemedi.`
     : has ? `<code>${esc(q.product_main_id)}</code> artık Ürünler listesinde. Yeniden dene'ye basınca cevap hazırlanır.`
@@ -733,7 +734,7 @@ $("#check-now").onclick = async (ev) => {
 
 // ---------- Ürünler ----------
 async function loadProducts() {
-  const { data, error } = await sb.from("products").select("product_main_id,info,hb_codes").order("product_main_id").limit(500);
+  const { data, error } = await sb.from("products").select("product_main_id,info,hb_codes,barcodes").order("product_main_id").limit(500);
   if (error) { toast(error.message, true); return; }
   state.products = data; renderProducts();
 }
