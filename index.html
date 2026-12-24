@@ -282,7 +282,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   <main>
     <section id="tab-sorular">
       <div class="page-head">
-        <div><h2>Sorular</h2><p>Taslak cevabı kontrol et, gerekirse düzelt ve gönder.</p></div>
+        <div><h2>Sorular</h2><p>Taslak cevabı kontrol et, gerekirse düzelt ve gönder. Asistan bilmediği soruyu atlar; onu buradan kendin yanıtlayabilirsin.</p></div>
         <div class="head-actions"><span class="conn" id="conn-pill">Yükleniyor</span><a class="btn alt" href="#ornekler">Örnekler</a><button class="btn" id="check-now" type="button">Şimdi kontrol et</button></div>
       </div>
       <div class="banner" id="err-banner" hidden></div>
@@ -295,7 +295,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-urunler" hidden>
-      <div class="page-head"><div><h2>Ürünler</h2><p><span id="pcount">0</span> ürün kayıtlı. Asistan yalnızca burada yazan bilgiyle cevap verir.</p></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
+      <div class="page-head"><div><h2>Ürünler</h2><p><span id="pcount">0</span> ürün kayıtlı. Asistan ürün sorularını burada yazan bilgiyle cevaplar.</p></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
       <div class="card" id="pform" hidden>
         <h3 id="pform-title">Yeni ürün ekle</h3>
         <p class="hint">Ürün kodu Trendyol'daki <code>product_main_id</code> (Model Kodu) ile birebir aynı olmalı. Var olan bir kodu girersen bilgisi güncellenir.</p>
@@ -321,7 +321,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-ornekler" hidden>
-      <div class="page-head"><div><a class="crumb" href="#sorular">Sorular</a><h2>Örnekler</h2><p>Asistan cevap yazarken bu örnek soru ve cevaplara bakıp üslubunu taklit eder. En yeni 6 örnek kullanılır.</p></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
+      <div class="page-head"><div><a class="crumb" href="#sorular">Sorular</a><h2>Örnekler</h2><p>Asistan cevap yazarken bu örneklerden soruya en çok benzeyenlere bakar: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Ürüne özgü bilgiler yalnızca Ürünler sayfasından alınır.</p></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
       <div class="card" id="eform" hidden>
         <h3 id="eform-title">Yeni örnek</h3>
         <label for="eq">Müşteri sorusu</label><textarea id="eq" maxlength="1000"></textarea>
@@ -441,9 +441,9 @@ const linkError = /error_description=/.test(location.hash) ? "Bağlantı geçers
 const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const LABEL = { pending_review: "Onay bekliyor", sent: "Gönderildi", skipped: "Atlandı", failed: "Hata", new: "İşleniyor" };
+const LABEL = { pending_review: "Onay bekliyor", sent: "Yanıtlandı", skipped: "Atlandı", failed: "Hata", new: "İşleniyor" };
 const TABS = ["sorular", "urunler", "ornekler", "ayarlar"];
-const state = { st: null, qs: [], products: [], examples: [], filter: null, store: "all" };
+const state = { st: null, qs: [], products: [], examples: [], filter: null, store: "all", edits: {} }; // edits: gönderilmemiş düzeltmeler, liste yeniden çizilince kaybolmasın
 
 // Mağazalar: sunucu "stores" listesi döndürüyorsa çoklu mağaza modu, döndürmüyorsa eski tek bağlantı
 const multiStore = () => !!state.st && Array.isArray(state.st.stores);
@@ -633,7 +633,7 @@ function renderQuestions() {
   if (state.filter === null) state.filter = pending > 0 ? "pending_review" : "all";
   const allPending = state.qs.filter((q) => q.status === "pending_review").length;
   const nb = $("#nav-badge"); nb.textContent = allPending; nb.hidden = allPending === 0;
-  const defs = [["pending_review", "Onay bekleyen", pending], ["sent", "Gönderilen", n("sent")], ["skipped", "Atlanan", n("skipped")], ["all", "Hepsi", qs.length]];
+  const defs = [["pending_review", "Onay bekleyen", pending], ["sent", "Yanıtlandı", n("sent")], ["skipped", "Atlanan", n("skipped")], ...(n("failed") || state.filter === "failed" ? [["failed", "Hata", n("failed")]] : []), ["all", "Hepsi", qs.length]];
   $("#filters").innerHTML = defs.map(([k, l, c]) => `<button type="button" data-f="${k}" aria-pressed="${state.filter === k}">${l}<span class="n">${c}</span></button>`).join("");
 
   const box = $("#qlist");
@@ -652,7 +652,7 @@ function renderQuestions() {
 }
 
 function skipHelp(q) {
-  if (q.status !== "skipped" && q.status !== "failed") return "";
+  if ((q.status !== "skipped" && q.status !== "failed") || q.closed_at) return "";
   const missing = (q.error || "").includes("Ürün bilgisi bulunamadı");
   const sto = stores().find((s) => String(s.id) === String(q.store_id)), hbq = platOf(sto) === "hepsiburada";
   const code = String(q.product_main_id ?? ""), bare = code.replace(/^HK(?=\d{8,}$)/i, "");
@@ -669,15 +669,22 @@ function skipHelp(q) {
 function questionCard(q) {
   const st = LABEL[q.status] ? q.status : "new";
   const conf = q.confidence != null ? `<span class="conf" title="Modelin kendi güven tahmini">Güven %${Math.round(q.confidence * 100)}</span>` : "";
-  const who = st === "sent" ? "Gönderilen cevap" : st === "pending_review" ? "Taslak cevap" : q.draft ? "Gönderilmeyen taslak" : "Cevap";
+  const BY = { assistant: "Asistanın gönderdiği cevap", marketplace: "Mağaza panelinden verilen cevap" };
+  const who = st === "sent" ? BY[q.answered_by] || "Gönderilen cevap" : st === "pending_review" ? "Taslak cevap" : "Cevap";
+  const editor = (label, text, btn) => { const v = state.edits[q.id] ?? text ?? ""; return `<label class="sr" for="d${q.id}">${label}</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000"${st === "pending_review" ? "" : ` placeholder="Bu soruyu kendin yanıtla"`}>${esc(v)}</textarea>
+      <div class="rfoot"><span class="count" data-c="${q.id}">${v.length} / 2000</span><button class="btn" type="button" data-send="${q.id}">${btn}</button></div><p class="note err" data-m="${q.id}" hidden></p>`; };
+  const err = q.error ? `<p class="note err" style="margin:0 0 8px">${esc(q.error)}</p>` : "";
   let reply;
-  if (st === "pending_review") {
-    reply = `${q.error ? `<p class="note err" style="margin:0 0 8px">${esc(q.error)}</p>` : ""}<label class="sr" for="d${q.id}">Taslak cevap</label><textarea id="d${q.id}" data-d="${q.id}">${esc(q.draft)}</textarea>
-      <div class="rfoot"><span class="count" data-c="${q.id}">${(q.draft || "").length} / 2000</span><button class="btn" type="button" data-send="${q.id}">Onayla ve gönder</button></div><p class="note err" data-m="${q.id}" hidden></p>`;
-  } else if (q.draft) {
-    reply = `<p class="sent-text">${esc(q.draft)}</p>${q.error ? `<p class="note err">${esc(q.error)}</p>` : ""}${skipHelp(q)}`;
+  if (st === "sent") {
+    reply = q.draft ? `<p class="sent-text">${esc(q.draft)}</p>` : `<p class="note" style="margin:0">Mağaza panelinden yanıtlandı. Cevap metni alınamadı.</p>`;
+  } else if (st === "pending_review") {
+    reply = err + editor("Taslak cevap", q.draft, "Onayla ve gönder");
+  } else if (q.closed_at) {
+    reply = err;
+  } else if (st === "new") {
+    reply = `<p class="note" style="margin:0">Cevap hazırlanıyor.</p>`;
   } else {
-    reply = `<p class="note err" style="margin:0">${esc(q.error || "Cevap üretilmedi.")}</p>${skipHelp(q)}`;
+    reply = err + skipHelp(q) + `<div style="margin-top:12px">${editor("Kendi cevabın", st === "failed" ? q.draft : "", "Yanıtı gönder")}</div>`;
   }
   const ss = stores().filter((s) => s.id != null), sto = ss.length > 1 && q.store_id != null ? ss.find((s) => String(s.id) === String(q.store_id)) : null;
   const anyHb = ss.some((s) => platOf(s) === "hepsiburada");
@@ -694,9 +701,11 @@ $("#filters").onclick = (ev) => { const f = ev.target.closest("[data-f]")?.datas
 
 $("#qlist").oninput = (ev) => {
   const id = ev.target.dataset.d; if (!id) return;
+  state.edits[id] = ev.target.value;
   const c = document.querySelector(`[data-c="${id}"]`); if (c) c.textContent = `${ev.target.value.length} / 2000`;
 };
 
+const ALREADY = "Bu soru mağaza panelinden zaten yanıtlanmış. Yanıtlandı sekmesine taşındı.";
 $("#qlist").onclick = async (ev) => {
   const t = ev.target;
   if (t.dataset.addp) {
@@ -708,18 +717,23 @@ $("#qlist").onclick = async (ev) => {
   if (t.dataset.retry) {
     t.disabled = true; t.textContent = "Deneniyor…";
     try {
-      await api("retry", { id: Number(t.dataset.retry) });
+      const a = await api("retry", { id: Number(t.dataset.retry) });
+      if (a.already_answered) { toast(ALREADY); await loadQuestions(); return; }
       try { const r = await api("check_now"); toast(r.processed ? "Soru yeniden işlendi." : "Soru yeniden kontrol edildi."); }
       catch (e) { toast(`Soru kuyruğa alındı (${e.message}). Sonraki kontrolde işlenecek.`, true); }
       state.st = await api("status"); renderStatus(); await loadQuestions();
-    } catch (e) { toast(e.message, true); t.disabled = false; t.textContent = "Yeniden dene"; }
+    } catch (e) { toast(e.message, true); await loadQuestions(); t.disabled = false; t.textContent = "Yeniden dene"; }
     return;
   }
   const id = t.dataset.send; if (!id) return;
   const ta = document.querySelector(`[data-d="${id}"]`), msg = document.querySelector(`[data-m="${id}"]`);
-  ev.target.disabled = true; ev.target.textContent = "Gönderiliyor…"; msg.hidden = true;
-  try { await api("approve", { id: Number(id), text: ta.value }); toast("Cevap gönderildi."); await loadQuestions(); }
-  catch (e) { msg.textContent = e.message; msg.hidden = false; ev.target.disabled = false; ev.target.textContent = "Onayla ve gönder"; }
+  const label = t.textContent;
+  t.disabled = true; t.textContent = "Gönderiliyor…"; msg.hidden = true;
+  try {
+    const r = await api("approve", { id: Number(id), text: ta.value });
+    delete state.edits[id];
+    toast(r.already_answered ? ALREADY : "Cevap gönderildi."); await loadQuestions();
+  } catch (e) { msg.textContent = e.message; msg.hidden = false; t.disabled = false; t.textContent = label; }
 };
 
 $("#check-now").onclick = async (ev) => {
