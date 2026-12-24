@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SjI9qXzz10BIYuLtgHUTXZqFcWMw4XQVMU3Jw0N7U6k=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3VrK01rNWKFB1PdERYiQEHTJaxjoS/QEZCFAOTMZS+g=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soru Asistanı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -306,6 +306,11 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="row"><button class="btn" id="psave" type="button">Ürünü kaydet</button><button class="btn alt" id="pcancel" type="button">Vazgeç</button></div>
       </div>
 
+      <div class="card">
+        <h3>Mağazadan ürünleri çek</h3>
+        <p class="hint">Trendyol mağazalarındaki ürünlerin başlık, açıklama ve özelliklerini buraya aktarır. Yeni ürünler eklenir; bilgisini senin yazdığın ürünlere dokunulmaz. Ürün sayısına göre bir iki dakika sürebilir.</p>
+        <div class="row"><button class="btn alt" id="pimport" type="button">Trendyol'dan ürünleri çek</button></div>
+      </div>
       <div class="card">
         <h3>CSV ile ürün yükle</h3>
         <p class="hint">Sütunlar: <code>product_main_id</code> ve <code>info</code>; isteğe bağlı <code>hb_codes</code> (Hepsiburada stok kodları, virgülle ayrılmış). Aynı <code>product_main_id</code> tekrar yüklenirse güncellenir. Excel'den "CSV UTF-8" olarak kaydet.</p>
@@ -806,6 +811,21 @@ function parseCSV(t, d) {
   return rows.filter((x) => x.some((v) => v.trim()));
 }
 
+$("#pimport").onclick = async (ev) => {
+  const list = stores().filter((s) => s.id != null && platOf(s) === "trendyol");
+  if (!list.length) { toast("Önce Ayarlar'dan bir Trendyol mağazası ekle.", true); return; }
+  const btn = ev.currentTarget; btn.disabled = true;
+  let added = 0, filled = 0, kept = 0, partial = false; const errs = [];
+  for (const [i, s] of list.entries()) {
+    btn.textContent = list.length > 1 ? `Çekiliyor (${i + 1}/${list.length}): ${storeName(s)}…` : "Ürünler çekiliyor…";
+    try { const r = await api("import_products", { store_id: s.id }); added += r.added || 0; filled += r.filled || 0; kept += r.kept || 0; partial ||= !!r.partial; }
+    catch (e) { errs.push(`${storeName(s)}: ${e.message}`); }
+  }
+  btn.disabled = false; btn.textContent = "Trendyol'dan ürünleri çek";
+  await loadProducts(); renderQuestions();
+  const msg = `${added} yeni ürün eklendi, ${filled} boş ürünün bilgisi dolduruldu, ${kept} ürünün bilgisi korundu.${partial ? " Ürün çok olduğu için hepsi çekilemedi; tekrar bas." : ""}`;
+  toast(errs.length ? `${msg} Hata: ${errs.join(" · ")}` : msg, !!errs.length);
+};
 $("#csv").onchange = async (ev) => {
   const f = ev.target.files[0]; if (!f) return;
   try {
