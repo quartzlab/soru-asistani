@@ -282,7 +282,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   <main>
     <section id="tab-sorular">
       <div class="page-head">
-        <div><h2>Sorular</h2><p>Taslak cevabı kontrol et, gerekirse düzelt ve gönder. Asistan bilmediği soruyu atlar; onu buradan kendin yanıtlayabilirsin.</p></div>
+        <div><h2>Sorular</h2><p>Taslak cevabı kontrol et, gerekirse düzelt ve gönder. Asistan bilmediği soruyu atlar; onu buradan kendin yanıtlayabilirsin. Son 24 saatte gelen sorular gösterilir.</p></div>
         <div class="head-actions"><span class="conn" id="conn-pill">Yükleniyor</span><a class="btn alt" href="#ornekler">Örnekler</a><button class="btn" id="check-now" type="button">Şimdi kontrol et</button></div>
       </div>
       <div class="banner" id="err-banner" hidden></div>
@@ -617,10 +617,14 @@ $("#store-list").onclick = async (ev) => {
 };
 
 // ---------- Sorular ----------
+// Yalnızca son 24 saatte sorulanlar gösterilir; eskiler silinmez, gizlenir. created_at (panele düştüğü an)
+// sorulma zamanından önce olamaz, bu yüzden sunucuda ona göre daraltıp burada asked_at'e göre süzüyoruz.
+const DAY_MS = 24 * 60 * 60 * 1000;
 async function loadQuestions() {
-  const { data, error } = await sb.from("questions").select("*").order("created_at", { ascending: false }).limit(100);
+  const since = Date.now() - DAY_MS;
+  const { data, error } = await sb.from("questions").select("*").gte("created_at", new Date(since).toISOString()).order("created_at", { ascending: false }).limit(1000);
   if (error) { toast(error.message, true); return; }
-  state.qs = data;
+  state.qs = data.filter((q) => new Date(q.asked_at || q.created_at).getTime() >= since);
   renderQuestions();
 }
 
@@ -641,9 +645,9 @@ function renderQuestions() {
     box.innerHTML = `<div class="empty"><h3>Kurulum tamamlanmadı</h3><p>Soruları çekebilmek için en az bir mağaza ekle ve Anthropic anahtarını kaydet.</p><a class="btn" href="#ayarlar" style="text-decoration:none;display:inline-block">Ayarlara git</a></div>`;
     return;
   }
-  if (!qs.length && state.store !== "all") { box.innerHTML = `<div class="empty"><h3>Bu mağazada soru yok</h3><p>Başka bir mağaza seç.</p></div>`; return; }
+  if (!qs.length && state.store !== "all") { box.innerHTML = `<div class="empty"><h3>Bu mağazada son 24 saatte soru yok</h3><p>Başka bir mağaza seç.</p></div>`; return; }
   if (!qs.length) {
-    box.innerHTML = `<div class="empty"><h3>Henüz soru yok</h3><p>Mağazalarına gelen yeni sorular burada görünür. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
+    box.innerHTML = `<div class="empty"><h3>Son 24 saatte soru yok</h3><p>Mağazalarına gelen yeni sorular burada görünür, 24 saatten eskiler gizlenir. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
     return;
   }
   const list = state.filter === "all" ? qs : qs.filter((q) => q.status === state.filter);
