@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6alRA0Bo/v3uEPtYdZ0EHA0erl0oN5Jy0nbtqYYzoXw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gU2O4VjEDAYlJVdzXe9rxcbzfomf0EdTdnYQJp9Tbeg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soru Asistanı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,7 +164,11 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prow:first-child{border-top:0}
 .prow:hover{background:var(--sunk)}
 .prow code{justify-self:start;margin-top:2px}
-.prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prow .pname{justify-self:start;max-width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.prow .pname:hover,.prow .pname[aria-expanded=true]{color:var(--accent)}
+.prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+#pfilters{border-bottom:1px solid var(--line);margin-bottom:12px}
+.pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px;color:var(--mute);font-size:13px}
 .prow .acts,.erow .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .prow .acts{grid-column:3;grid-row:1 / span 2}
 .erow{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:14px 16px;border-top:1px solid var(--line)}
@@ -295,7 +299,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-urunler" hidden>
-      <div class="page-head"><div><h2>Ürünler</h2><p><span id="pcount">0</span> ürün kayıtlı. Asistan ürün sorularını burada yazan bilgiyle cevaplar.</p></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
+      <div class="page-head"><div><h2>Ürünler</h2><p><span id="pcount">0</span> ürün kayıtlı. Asistan ürün sorularını bu bilgilerle cevaplar. Bir ürünün bilgisini görmek için adına tıkla.</p></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
       <div class="card" id="pform" hidden>
         <h3 id="pform-title">Yeni ürün ekle</h3>
         <p class="hint">Ürün kodu Trendyol'daki <code>product_main_id</code> (Model Kodu) ile birebir aynı olmalı. Var olan bir kodu girersen bilgisi güncellenir.</p>
@@ -317,6 +321,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="row"><input id="csv" type="file" accept=".csv,text/csv"></div>
       </div>
       <input id="psearch" type="search" placeholder="Ürün ara (kod veya bilgi)" aria-label="Ürün ara">
+      <div class="seg" id="pfilters" role="group" aria-label="Pazaryeri filtresi" hidden></div>
       <div id="plist"></div>
     </section>
 
@@ -730,7 +735,7 @@ $("#qlist").onclick = async (ev) => {
   const t = ev.target;
   if (t.dataset.addp) {
     location.hash = "#urunler"; showTab();
-    if (t.dataset.hb) { $("#psearch").value = ""; renderProducts(); openForm("", "", false, t.dataset.addp); $("#pid").focus(); }
+    if (t.dataset.hb) { $("#psearch").value = ""; ppage = 0; pplat = "all"; renderProducts(); openForm("", "", false, t.dataset.addp); $("#pid").focus(); }
     else { openForm(t.dataset.addp, "", false); $("#pinfo").focus(); }
     return;
   }
@@ -778,19 +783,59 @@ async function loadProducts() {
   state.products = all; renderProducts();
 }
 
+const PAGE = 20;
+let ppage = 0, pplat = "all";
+// Yalnızca Hepsiburada'da olan ürünler "HB-" koduyla kaydedilir; iki pazaryerinde de olanların Hepsiburada stok kodu vardır
+const onPlat = {
+  all: () => true,
+  trendyol: (p) => !p.product_main_id.startsWith("HB-"),
+  hepsiburada: (p) => p.product_main_id.startsWith("HB-") || (p.hb_codes || []).length > 0,
+};
+// Mağazadan çekilen bilginin ilk satırı "Ürün: <ad>" biçimindedir; elle yazılanlarda ilk dolu satır gösterilir
+function productName(p) {
+  const line = String(p.info ?? "").split("\n").map((x) => x.replace(/^\s*Ürün:/, "").trim()).find(Boolean) || "Bilgi girilmemiş";
+  return line.length > 120 ? line.slice(0, 120).trimEnd() + "…" : line;
+}
+
 function renderProducts() {
   const all = state.products, q = $("#psearch").value.trim().toLowerCase();
   $("#pcount").textContent = all.length;
-  const list = q ? all.filter((p) => [p.product_main_id, p.info, (p.hb_codes || []).join(" ")].some((v) => String(v ?? "").toLowerCase().includes(q))) : all;
+  const found = q ? all.filter((p) => [p.product_main_id, p.info, (p.hb_codes || []).join(" ")].some((v) => String(v ?? "").toLowerCase().includes(q))) : all;
+  const list = found.filter(onPlat[pplat]);
+  $("#pfilters").hidden = !all.length;
+  $("#pfilters").innerHTML = Object.entries({ all: "Tümü", ...PLAT }).map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${pplat === k}">${l}<span class="n">${found.filter(onPlat[k]).length}</span></button>`).join("");
   const box = $("#plist");
   if (!all.length) { box.innerHTML = `<div class="empty"><h3>Henüz ürün yok</h3><p>"Ürün ekle" ile elle ekle ya da CSV yükle. Asistan, ürünü burada bulamazsa soruyu cevaplamadan atlar.</p></div>`; return; }
-  if (!list.length) { box.innerHTML = `<div class="empty"><h3>Eşleşen ürün yok</h3><p>Aramayı değiştir.</p></div>`; return; }
-  box.innerHTML = `<div class="plist">${list.map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><span class="i">${(p.hb_codes || []).length ? `<span class="stag">HB: ${esc(p.hb_codes.slice(0, 3).join(", "))}${p.hb_codes.length > 3 ? ` +${p.hb_codes.length - 3}` : ""}</span>` : ""}${esc(String(p.info ?? "").slice(0, 200))}</span><span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span></div>`).join("")}</div>`;
+  if (!list.length) { box.innerHTML = `<div class="empty"><h3>Eşleşen ürün yok</h3><p>Aramayı ya da pazaryeri filtresini değiştir.</p></div>`; return; }
+  const pages = Math.ceil(list.length / PAGE);
+  ppage = Math.min(ppage, pages - 1);
+  box.innerHTML = `<div class="plist">${list.slice(ppage * PAGE, (ppage + 1) * PAGE).map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><button class="pname" type="button" aria-expanded="false" data-open="${esc(p.product_main_id)}">${esc(productName(p))}</button><span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span></div>`).join("")}</div>${pages > 1 ? `<div class="pager"><button class="btn alt sm" type="button" data-page="-1"${ppage ? "" : " disabled"}>Önceki</button><span>Sayfa ${ppage + 1} / ${pages}</span><button class="btn alt sm" type="button" data-page="1"${ppage + 1 < pages ? "" : " disabled"}>Sonraki</button></div>` : ""}`;
 }
-$("#psearch").oninput = renderProducts;
+$("#psearch").oninput = () => { ppage = 0; renderProducts(); };
+$("#pfilters").onclick = (ev) => {
+  const k = ev.target.closest("[data-p]")?.dataset.p; if (!k) return;
+  pplat = k; ppage = 0; renderProducts(); $(`#pfilters [data-p="${k}"]`).focus();
+};
+
+// Ürün bilgisi listede yer almaz, yalnızca ada tıklanınca satırın altında açılır
+function toggleProduct(btn) {
+  const open = btn.getAttribute("aria-expanded") === "true";
+  btn.setAttribute("aria-expanded", String(!open));
+  if (open) { btn.parentElement.querySelector(".i").remove(); return; }
+  const p = state.products.find((x) => x.product_main_id === btn.dataset.open); if (!p) return;
+  const d = document.createElement("div"); d.className = "i";
+  d.textContent = ((p.hb_codes || []).length ? `Hepsiburada stok kodları: ${p.hb_codes.join(", ")}\n\n` : "") + String(p.info ?? "");
+  btn.after(d);
+}
 
 $("#plist").onclick = async (ev) => {
   const t = ev.target;
+  if (t.dataset.open) { toggleProduct(t); return; }
+  if (t.dataset.page) {
+    ppage += Number(t.dataset.page); renderProducts();
+    $("#plist .pname").focus({ preventScroll: true }); $("#psearch").scrollIntoView({ block: "start" });
+    return;
+  }
   if (t.dataset.edit) {
     const p = state.products.find((x) => x.product_main_id === t.dataset.edit); if (!p) return;
     openForm(p.product_main_id, p.info, true, (p.hb_codes || []).join(", ")); $("#pinfo").focus();
