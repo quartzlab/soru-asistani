@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c4DyQMRpwZeHIxPY0ez16ME3FRP09BXrxhRn93uNH5w=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qriW9M9wpj2LUBxkMQch9qIKkrvF6uaF7I5nrvjS+v4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soru Asistanı</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -105,7 +105,6 @@ select{max-width:280px}
 .empty p{color:var(--mute);margin:6px auto 16px;max-width:46ch}
 code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1px 6px;border-radius:5px;font-size:12px}
 .banner{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500}
-.count{color:var(--faint);font-size:12.5px}
 .note{margin-top:8px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .note.err{color:var(--bad)}
 .sgrid{display:flex;flex-direction:column;gap:16px}
@@ -125,42 +124,25 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 @media (max-width:900px){.sgrid .card{grid-template-columns:1fr;gap:14px;padding:20px}}
 
 /* sorular: konuşma akışı */
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .seg{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .seg button{border:0;background:transparent;padding:8px 10px 9px;font-size:13.5px;color:var(--mute);font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
 .seg .n{min-width:18px;padding:0 5px;border-radius:999px;background:var(--chip);color:var(--mute);font-size:11px;line-height:17px;text-align:center}
 .seg button[aria-pressed=true] .n{background:var(--soft);color:var(--accent)}
-.toolbar .count{padding-bottom:10px}
 .conn{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
 .conn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint)}
 .conn.ok::before{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
 .conn.warn::before{background:var(--warn);box-shadow:0 0 0 4px var(--warn-bg)}
 
-.thread{--t:var(--line);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px 18px;margin-bottom:12px}
-.thread.s-pending_review{--t:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
-.thread.s-sent{--t:var(--accent)}
-.thread.s-skipped{--t:var(--faint)}
-.thread.s-failed{--t:var(--bad)}
-.thead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.prod{min-width:0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.prod .pname{color:var(--ink);font-weight:500;margin-right:8px}
-.msg{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;position:relative}
-.msg.ask{padding-bottom:18px}
-.msg.ask::after{content:"";position:absolute;left:12px;top:32px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(var(--line),var(--t))}
-.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:11px}
-.ask .av{background:var(--chip);color:var(--mute)}
-.reply .av{background:var(--t);color:var(--panel)}
-.who-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--faint);margin:4px 0 6px}
-.who-line b{font-weight:500;color:var(--mute)}
-.qtext{font-size:15px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
-.reply .bubble{background:var(--sunk);border-radius:4px 10px 10px 10px;padding:11px 13px 13px;margin-top:2px}
-.reply .who-line{margin-top:0}
-.reply textarea{background:var(--panel)}
-.conf{margin-left:auto;font-size:11.5px;color:var(--mute);background:var(--panel);border:1px solid var(--line);padding:1px 8px;border-radius:999px}
-.rfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-.sent-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.thread{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.prod{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--mute)}
+.prod .pname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod time{flex:none;color:var(--faint)}
+.qtext{font-size:15.5px;font-weight:500;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line;margin:6px 0 10px}
+.thread .note{margin:0 0 10px}
+.thread textarea{min-height:76px}
+.rfoot{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
 
 /* ürünler ve örnekler */
 .plist{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -219,9 +201,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .nav a .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;line-height:17px;font-size:11px;padding:0 5px}
   main{padding:22px 16px 104px}
   .page-head h2{font-size:20px}
-  .thread{padding:12px 12px 14px}
-  .thead{flex-direction:column;gap:8px}
-  .msg{gap:10px}
+  .thread{padding:14px}
   .prow{grid-template-columns:1fr}.prow .i,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   .erow{grid-template-columns:1fr}.erow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   #toast{bottom:92px}
@@ -290,14 +270,10 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   <main>
     <section id="tab-sorular">
       <div class="page-head">
-        <div><h2>Sorular</h2><p>Taslak cevabı kontrol et, gerekirse düzelt ve gönder. Asistan bilmediği soruyu atlar; onu buradan kendin yanıtlayabilirsin. Yanıtlananlardan yalnızca son 24 saatte gelenler gösterilir.</p></div>
-        <div class="head-actions"><span class="conn" id="conn-pill">Yükleniyor</span><a class="btn alt" href="#ornekler">Örnekler</a><button class="btn" id="check-now" type="button">Şimdi kontrol et</button></div>
+        <div><h2>Sorular</h2><p id="qcount"></p></div>
+        <div class="head-actions"><span class="conn" id="conn-pill" hidden></span><button class="btn alt" id="check-now" type="button">Şimdi kontrol et</button></div>
       </div>
       <div class="banner" id="err-banner" hidden></div>
-      <div class="toolbar">
-        <div class="seg" id="filters" role="group" aria-label="Soru filtresi"></div>
-        <span class="count" id="interval-note"></span>
-      </div>
       <div class="row" id="store-filter-row" style="margin:-4px 0 14px" hidden><label for="store-filter" class="sr">Mağaza</label><select id="store-filter" style="max-width:260px"></select></div>
       <div id="qlist"></div>
     </section>
@@ -330,7 +306,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-ornekler" hidden>
-      <div class="page-head"><div><a class="crumb" href="#sorular">Sorular</a><h2>Örnekler</h2><p>Asistan cevap yazarken bu örneklerden soruya en çok benzeyenlere bakar: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
+      <div class="page-head"><div><a class="crumb" href="#ayarlar">Ayarlar</a><h2>Örnekler</h2><p>Asistan cevap yazarken bu örneklerden soruya en çok benzeyenlere bakar: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
       <div class="card" id="eform" hidden>
         <h3 id="eform-title">Yeni örnek</h3>
         <label for="eq">Müşteri sorusu</label><textarea id="eq" maxlength="1000"></textarea>
@@ -384,6 +360,16 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="s-body">
         <label for="interval">Kontrol aralığı</label>
         <select id="interval"><option value="1">1 dakikada bir</option><option value="5">5 dakikada bir</option><option value="15">15 dakikada bir</option><option value="30">30 dakikada bir</option><option value="60">Saatte bir</option></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="s-info">
+        <h3>Örnek cevaplar</h3>
+        <p class="hint">Asistan cevap yazarken bu örneklerin üslubunu ve bilgilerini kullanır.</p>
+        </div>
+        <div class="s-body">
+        <div class="row" style="margin-top:0"><a class="btn alt" href="#ornekler">Örnekleri düzenle</a></div>
         </div>
       </div>
 
@@ -461,9 +447,8 @@ const linkError = /error_description=/.test(location.hash) ? "Bağlantı geçers
 const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const LABEL = { pending_review: "Onay bekliyor", sent: "Yanıtlandı", skipped: "Atlandı", failed: "Hata", new: "İşleniyor" };
 const TABS = ["sorular", "urunler", "ornekler", "ayarlar"];
-const state = { st: null, qs: [], products: [], examples: [], filter: null, store: "all", edits: {} }; // edits: gönderilmemiş düzeltmeler, liste yeniden çizilince kaybolmasın
+const state = { st: null, qs: [], products: [], examples: [], store: "all", edits: {} }; // edits: gönderilmemiş düzeltmeler, liste yeniden çizilince kaybolmasın
 
 // Mağazalar: sunucu "stores" listesi döndürüyorsa çoklu mağaza modu, döndürmüyorsa eski tek bağlantı
 const multiStore = () => !!state.st && Array.isArray(state.st.stores);
@@ -506,7 +491,7 @@ function showTab() {
     if (!a) return;
     if (n === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  $('[data-tab="sorular"]').classList.toggle("parent-active", t === "ornekler");
+  $('[data-tab="ayarlar"]').classList.toggle("parent-active", t === "ornekler");
 }
 
 async function refresh() {
@@ -532,9 +517,8 @@ async function refresh() {
 function renderStatus() {
   const st = state.st, pill = $("#conn-pill"), list = stores(), conn = list.filter((s) => s.connected);
   const ok = conn.length > 0 && st.has_anthropic_key;
-  const connText = conn.length === 1 ? `${storeName(conn[0])} bağlı` : `${conn.length} mağaza bağlı`;
-  pill.textContent = !conn.length ? "Trendyol bağlı değil" : !st.has_anthropic_key ? "Anthropic anahtarı eksik" : connText;
-  pill.className = "conn " + (ok ? "ok" : "warn");
+  pill.textContent = !conn.length ? "Mağaza bağlı değil" : !st.has_anthropic_key ? "Anthropic anahtarı eksik" : "";
+  pill.className = "conn warn"; pill.hidden = ok; // yalnızca eksik bir şey varsa görünür
   $("#ty-pill").textContent = conn.length ? `${conn.length} bağlı` : "Bağlı değil";
   $("#ty-pill").className = "pill " + (conn.length ? "ok" : "warn");
   $("#ai-pill").textContent = st && st.has_anthropic_key ? "Kayıtlı" : "Eksik";
@@ -542,7 +526,6 @@ function renderStatus() {
   $("#auto").checked = !!(st && st.auto_send);
   const iv = (st && st.check_interval_min) || 15;
   $("#interval").value = String(iv);
-  $("#interval-note").textContent = `Yeni sorular ${iv === 60 ? "saatte bir" : iv + " dakikada bir"} otomatik çekilir.`;
   const errs = multiStore()
     ? list.filter((s) => s.last_error).map((s) => (list.length > 1 ? `${storeName(s)}: ` : "") + s.last_error)
     : st && st.last_error ? [st.last_error] : [];
@@ -637,9 +620,7 @@ $("#store-list").onclick = async (ev) => {
 };
 
 // ---------- Sorular ----------
-// Yanıtlanmamış sorular tarihe bakılmadan hep görünür; yanıtlananlardan yalnızca son 24 saatte sorulanlar.
-// Eskiler silinmez, gizlenir.
-const DAY_MS = 24 * 60 * 60 * 1000;
+// Yalnızca cevap bekleyen sorular görünür: yanıtlananlar ve mağazanın artık cevap kabul etmedikleri gizlenir, silinmez.
 const askedAt = (q) => new Date(q.asked_at || q.created_at).getTime();
 async function fetchAllQuestions(narrow) {
   const all = [];
@@ -651,15 +632,10 @@ async function fetchAllQuestions(narrow) {
   }
 }
 async function loadQuestions() {
-  const since = Date.now() - DAY_MS;
   try {
-    // created_at (panele düştüğü an) sorulma zamanından önce olamaz: sunucuda ona göre daralt, burada asked_at'e göre süz
-    const [open, sent] = await Promise.all([
-      fetchAllQuestions((q) => q.neq("status", "sent")),
-      fetchAllQuestions((q) => q.eq("status", "sent").gte("created_at", new Date(since).toISOString())),
-    ]);
-    const byId = new Map([...open, ...sent.filter((q) => askedAt(q) >= since)].map((q) => [q.id, q]));
-    state.qs = [...byId.values()].sort((a, b) => askedAt(b) - askedAt(a));
+    const open = await fetchAllQuestions((q) => q.neq("status", "sent").is("closed_at", null));
+    // Sayfalar okunurken yeni soru gelirse aynı satır iki kez dönebilir
+    state.qs = [...new Map(open.map((q) => [q.id, q])).values()].sort((a, b) => askedAt(b) - askedAt(a));
   } catch (e) { toast(e.message, true); return; }
   renderQuestions();
 }
@@ -668,31 +644,23 @@ function fmtDate(s) { return s ? new Date(s).toLocaleString("tr-TR", { day: "num
 
 function renderQuestions() {
   const qs = state.store === "all" ? state.qs : state.qs.filter((q) => String(q.store_id) === state.store);
-  const n = (s) => qs.filter((q) => q.status === s).length;
-  const pending = n("pending_review");
-  if (state.filter === null) state.filter = pending > 0 ? "pending_review" : "all";
-  const allPending = state.qs.filter((q) => q.status === "pending_review").length;
-  const nb = $("#nav-badge"); nb.textContent = allPending; nb.hidden = allPending === 0;
-  const defs = [["pending_review", "Onay bekleyen", pending], ["sent", "Yanıtlandı", n("sent")], ["skipped", "Atlanan", n("skipped")], ...(n("failed") || state.filter === "failed" ? [["failed", "Hata", n("failed")]] : []), ["all", "Hepsi", qs.length]];
-  $("#filters").innerHTML = defs.map(([k, l, c]) => `<button type="button" data-f="${k}" aria-pressed="${state.filter === k}">${l}<span class="n">${c}</span></button>`).join("");
+  const nb = $("#nav-badge"); nb.textContent = state.qs.length; nb.hidden = !state.qs.length;
+  $("#qcount").textContent = qs.length ? `${qs.length} soru cevap bekliyor` : "";
 
   const box = $("#qlist");
   if (!state.st || !anyConnected() || !state.st.has_anthropic_key) {
     box.innerHTML = `<div class="empty"><h3>Kurulum tamamlanmadı</h3><p>Soruları çekebilmek için en az bir mağaza ekle ve Anthropic anahtarını kaydet.</p><a class="btn" href="#ayarlar" style="text-decoration:none;display:inline-block">Ayarlara git</a></div>`;
     return;
   }
-  if (!qs.length && state.store !== "all") { box.innerHTML = `<div class="empty"><h3>Bu mağazada soru yok</h3><p>Başka bir mağaza seç.</p></div>`; return; }
   if (!qs.length) {
-    box.innerHTML = `<div class="empty"><h3>Gösterilecek soru yok</h3><p>Mağazalarına gelen yeni sorular burada görünür, 24 saatten eski yanıtlanmış sorular gizlenir. Beklemek istemezsen Şimdi kontrol et'e bas.</p></div>`;
+    box.innerHTML = `<div class="empty"><h3>Cevap bekleyen soru yok</h3><p style="margin-bottom:0">Yeni sorular geldikçe burada görünür.</p></div>`;
     return;
   }
-  const list = state.filter === "all" ? qs : qs.filter((q) => q.status === state.filter);
-  if (!list.length) { box.innerHTML = `<div class="empty"><h3>Bu filtrede soru yok</h3><p>Başka bir filtre seç.</p></div>`; return; }
-  box.innerHTML = list.map(questionCard).join("");
+  box.innerHTML = qs.map(questionCard).join("");
 }
 
+// Asistanın yanıtlayamadığı soru için açıklama ve düğmeler
 function skipHelp(q) {
-  if ((q.status !== "skipped" && q.status !== "failed") || q.closed_at) return "";
   const missing = (q.error || "").includes("Ürün bilgisi bulunamadı");
   const sto = stores().find((s) => String(s.id) === String(q.store_id)), hbq = platOf(sto) === "hepsiburada";
   const code = String(q.product_main_id ?? ""), bare = code.replace(/^HK(?=\d{8,}$)/i, "");
@@ -703,49 +671,35 @@ function skipHelp(q) {
     : hbq ? `<code>${esc(q.product_main_id)}</code> Hepsiburada stok kodu hiçbir üründe yok. Ürünler sayfasında "Mağazalardan ürünleri çek"e bas ya da ürünü düzenleyip bu kodu "Hepsiburada stok kodları" alanına ekle, sonra yeniden dene.`
     : `<code>${esc(q.product_main_id)}</code> kodlu ürün Ürünler listesinde yok. Ekleyip yeniden dene.`;
   const add = missing && q.product_main_id && !has ? `<button class="btn alt sm" type="button" data-addp="${esc(q.product_main_id)}" data-hb="${hbq ? 1 : ""}">${hbq ? "Kodu bir ürüne ekle" : "Ürünü ekle"}</button>` : "";
-  return `${why ? `<p class="note">${why}</p>` : ""}<div class="row" style="margin-top:10px">${add}<button class="btn sm" type="button" data-retry="${q.id}">Yeniden dene</button></div>`;
+  return { why: why ? `<p class="note">${why}</p>` : "", buttons: `${add}<button class="btn alt sm" type="button" data-retry="${q.id}">Yeniden dene</button>` };
 }
 
 function questionCard(q) {
-  const st = LABEL[q.status] ? q.status : "new";
-  const conf = q.confidence != null ? `<span class="conf" title="Modelin kendi güven tahmini">Güven %${Math.round(q.confidence * 100)}</span>` : "";
-  const BY = { assistant: "Asistanın gönderdiği cevap", marketplace: "Mağaza panelinden verilen cevap" };
-  const who = st === "sent" ? BY[q.answered_by] || "Gönderilen cevap" : st === "pending_review" ? "Taslak cevap" : "Cevap";
-  const editor = (label, text, btn) => { const v = state.edits[q.id] ?? text ?? ""; return `<label class="sr" for="d${q.id}">${label}</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000"${st === "pending_review" ? "" : ` placeholder="Bu soruyu kendin yanıtla"`}>${esc(v)}</textarea>
-      <div class="rfoot"><span class="count" data-c="${q.id}">${v.length} / 2000</span><button class="btn" type="button" data-send="${q.id}">${btn}</button></div><p class="note err" data-m="${q.id}" hidden></p>`; };
-  const err = q.error ? `<p class="note err" style="margin:0 0 8px">${esc(q.error)}</p>` : "";
+  const ss = stores().filter((s) => s.id != null), sto = ss.length > 1 ? ss.find((s) => String(s.id) === String(q.store_id)) : null;
+  const tag = sto ? `<span class="stag">${esc(storeName(sto))}</span>` : "";
+  const due = q.expire_at ? `<p class="note" style="color:var(--warn)">Son cevap: ${fmtDate(q.expire_at)}</p>` : "";
   let reply;
-  if (st === "sent") {
-    reply = q.draft ? `<p class="sent-text">${esc(q.draft)}</p>` : `<p class="note" style="margin:0">Mağaza panelinden yanıtlandı. Cevap metni alınamadı.</p>`;
-  } else if (st === "pending_review") {
-    reply = err + editor("Taslak cevap", q.draft, "Onayla ve gönder");
-  } else if (q.closed_at) {
-    reply = err;
-  } else if (st === "new") {
-    reply = `<p class="note" style="margin:0">Cevap hazırlanıyor.</p>`;
-  } else {
-    reply = err + skipHelp(q) + `<div style="margin-top:12px">${editor("Kendi cevabın", st === "failed" ? q.draft : "", "Yanıtı gönder")}</div>`;
+  if (q.status === "new") reply = `<p class="note" style="margin:0">Cevap hazırlanıyor.</p>`;
+  else {
+    const draft = q.status === "pending_review", help = draft ? { why: "", buttons: "" } : skipHelp(q);
+    const v = state.edits[q.id] ?? (q.status === "skipped" ? "" : q.draft) ?? "";
+    const err = q.error ? `<p class="note${q.status === "skipped" ? "" : " err"}">${esc(q.error)}</p>` : "";
+    reply = `${err}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000" placeholder="Cevabını yaz">${esc(v)}</textarea>
+    <div class="rfoot">${help.buttons}<button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p>`;
   }
-  const ss = stores().filter((s) => s.id != null), sto = ss.length > 1 && q.store_id != null ? ss.find((s) => String(s.id) === String(q.store_id)) : null;
-  const anyHb = ss.some((s) => platOf(s) === "hepsiburada");
-  const tag = sto ? `<span class="stag">${anyHb ? PLAT[platOf(sto)] + " · " : ""}${esc(storeName(sto))}</span>` : "";
-  const due = q.expire_at && (st === "pending_review" || st === "new") ? `<span class="stag" style="background:var(--warn-bg);color:var(--warn)" title="Bu tarihten sonra Hepsiburada cevap kabul etmez">Son cevap ${fmtDate(q.expire_at)}</span>` : "";
-  return `<article class="thread s-${st}">
-    <header class="thead"><div class="prod">${tag}${due}<span class="pname">${esc(q.product_name || "Ürün")}</span>${q.product_main_id ? `<code>${esc(q.product_main_id)}</code>` : ""}</div><span class="pill ${st}">${LABEL[st]}</span></header>
-    <div class="msg ask"><span class="av" aria-hidden="true">M</span><div><p class="who-line"><b>Müşteri</b><time>${fmtDate(q.asked_at || q.created_at)}</time></p><p class="qtext">${esc(q.question_text)}</p></div></div>
-    <div class="msg reply"><span class="av" aria-hidden="true">S</span><div class="bubble"><p class="who-line"><b>${who}</b>${conf}</p>${reply}</div></div>
+  return `<article class="thread">
+    <div class="prod"><span class="pname" title="${esc(q.product_name)}">${tag}${esc(q.product_name || "Ürün")}</span><time>${fmtDate(q.asked_at || q.created_at)}</time></div>
+    <p class="qtext">${esc(q.question_text)}</p>
+    ${due}${reply}
   </article>`;
 }
-
-$("#filters").onclick = (ev) => { const f = ev.target.closest("[data-f]")?.dataset.f; if (f) { state.filter = f; renderQuestions(); } };
 
 $("#qlist").oninput = (ev) => {
   const id = ev.target.dataset.d; if (!id) return;
   state.edits[id] = ev.target.value;
-  const c = document.querySelector(`[data-c="${id}"]`); if (c) c.textContent = `${ev.target.value.length} / 2000`;
 };
 
-const ALREADY = "Bu soru mağaza panelinden zaten yanıtlanmış. Yanıtlandı sekmesine taşındı.";
+const ALREADY = "Bu soru mağaza panelinden zaten yanıtlanmış, listeden kaldırıldı.";
 $("#qlist").onclick = async (ev) => {
   const t = ev.target;
   if (t.dataset.addp) {
@@ -1095,7 +1049,7 @@ $("#push-toggle").onclick = async (ev) => {
 };
 if (canPush) navigator.serviceWorker.addEventListener("message", (e) => {
   if (e.data !== "sorular" || $("#app").hidden) return;
-  location.hash = "#sorular"; state.filter = null; loadQuestions();
+  location.hash = "#sorular"; loadQuestions();
 });
 
 // ---------- İki adımlı doğrulama ----------
