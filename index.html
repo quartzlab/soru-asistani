@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-Qgtf6U8D8m9/Zl51RiGoe55OnM6X1pxCKdlM10thoxU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-E2vLHkjSX8Jd5DcC11ywz9Bc5SSTFr22X/P8umxu07s=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -761,8 +761,8 @@ function questionCard(q) {
     const draft = q.status === "pending_review", help = draft ? { why: "", buttons: "" } : skipHelp(q);
     const v = state.edits[q.id] ?? (q.status === "skipped" ? "" : q.draft) ?? "";
     const err = q.error ? `<p class="note${q.status === "skipped" ? "" : " err"}">${esc(q.error)}</p>` : "";
-    reply = `${err}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000" placeholder="Cevabını yaz">${esc(v)}</textarea>
-    <div class="rfoot">${help.buttons}<button class="btn alt sm" type="button" data-ask="${q.id}" aria-expanded="${!!state.asks[q.id]?.open}">AI'ye sor</button><button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
+    reply = `${err}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000" placeholder="Müşteriye gidecek cevabı yaz">${esc(v)}</textarea>
+    <div class="rfoot">${help.buttons}<button class="btn alt sm" type="button" data-ask="${q.id}" aria-expanded="${!!state.asks[q.id]?.open}">AI'ye sor</button><button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Müşteriye gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
   }
   return `<article class="thread">
     <div class="prod"><span class="pname" title="${esc(q.product_name)}">${tag}${esc(q.product_name || "Ürün")}</span><time>${fmtDate(q.asked_at || q.created_at)}</time></div>
@@ -805,8 +805,31 @@ $("#qlist").onkeydown = (ev) => {
 $("#qlist").oninput = (ev) => {
   const k = ev.target.dataset.k; if (k) { state.asks[k].text = ev.target.value; return; }
   const id = ev.target.dataset.d; if (!id) return;
-  state.edits[id] = ev.target.value;
+  state.edits[id] = ev.target.value; disarmSend(id);
 };
+
+// AI'ye sor açılan kartta, AI için yazılan metin yanlışlıkla müşteriye gitmesin diye gönderim ikinci bir tıklamayla onaylanır
+const ARM_MS = 5000, DOUBLE_CLICK_MS = 700;
+function disarmSend(id) {
+  const b = document.querySelector(`[data-send="${id}"]`); if (!b?.dataset.armed) return;
+  b.textContent = b.dataset.label; delete b.dataset.armed;
+  document.querySelector(`[data-m="${id}"]`).hidden = true;
+}
+// Gönderim onaylandıysa true
+function confirmSend(b, msg) {
+  const id = b.dataset.send;
+  if (!state.asks[id]) return true;
+  if (b.dataset.armed) {
+    if (Date.now() - b.dataset.armed < DOUBLE_CLICK_MS) return false; // çift tıklama onay sayılmaz
+    disarmSend(id);
+    return true;
+  }
+  const at = b.dataset.armed = String(Date.now());
+  b.dataset.label = b.textContent; b.textContent = "Evet, müşteriye gönder";
+  msg.textContent = "Üstteki cevap alanında yazan metin müşteriye gidecek. Onaylamak için bir kez daha bas."; msg.hidden = false;
+  setTimeout(() => { if (b.dataset.armed === at) disarmSend(id); }, ARM_MS);
+  return false;
+}
 
 const ALREADY = "Bu soru mağaza panelinden zaten yanıtlanmış, listeden kaldırıldı.";
 $("#qlist").onclick = async (ev) => {
@@ -819,7 +842,7 @@ $("#qlist").onclick = async (ev) => {
   if (t.dataset.asksend) { sendAsk(t.dataset.asksend); return; }
   if (t.dataset.usedraft) {
     const id = t.dataset.usedraft, ta = document.querySelector(`[data-d="${id}"]`);
-    ta.value = state.edits[id] = state.asks[id].turns[t.dataset.i].draft; ta.focus();
+    ta.value = state.edits[id] = state.asks[id].turns[t.dataset.i].draft; disarmSend(id); ta.focus();
     return;
   }
   if (t.dataset.addp) {
@@ -841,6 +864,7 @@ $("#qlist").onclick = async (ev) => {
   }
   const id = t.dataset.send; if (!id) return;
   const ta = document.querySelector(`[data-d="${id}"]`), msg = document.querySelector(`[data-m="${id}"]`);
+  if (!confirmSend(t, msg)) return;
   const label = t.textContent;
   t.disabled = true; t.textContent = "Gönderiliyor…"; msg.hidden = true;
   try {
