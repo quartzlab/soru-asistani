@@ -215,6 +215,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 
 @media (max-width:760px){
   .shell{grid-template-columns:minmax(0,1fr)}
+  /* sayfa kayarken yazılar iPhone'un saat ve pil göstergesinin altına girmesin */
+  body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top);background:var(--bg);z-index:9}
   /* env() değerleri yalnızca viewport-fit=cover ile dolar; menü iPhone'un alt çizgisinin üstünde kalır */
   .rail{position:fixed;inset:auto 0 0 0;height:auto;z-index:10;flex-direction:row;padding:6px calc(6px + env(safe-area-inset-right)) max(6px,calc(env(safe-area-inset-bottom) - 9px)) calc(6px + env(safe-area-inset-left));border-right:0;border-top:1px solid var(--line);gap:0}
   .brand,.who{display:none}
