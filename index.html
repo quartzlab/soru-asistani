@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-f0K7SlrucqgZgf2EJSJhjMKS8O4bF268Z7/qHuRdCKo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-Tyl3/xEF5ZyY8g5lEjKGSlZ5L4FJzjT+oXU/LYJtHn8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -231,8 +231,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   <form class="gate-card" id="auth-form">
     <span class="mark" aria-hidden="true"></span>
     <h1>Soru Asistanı</h1>
-    <p class="sub">Trendyol müşteri sorularına hazır cevaplar. Hesabın yoksa aynı bilgilerle kayıt ol.</p>
-    <label for="email" style="margin-top:0">E-posta</label><input id="email" type="email" autocomplete="email" required>
+    <p class="sub">Trendyol müşteri sorularına hazır cevaplar. Hesabın yoksa e-postanla kayıt ol.</p>
+    <label for="email" style="margin-top:0">Kullanıcı adı veya e-posta</label><input id="email" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label for="pass">Parola</label><input id="pass" type="password" autocomplete="current-password" required>
     <div class="row"><button class="btn" id="login" type="submit">Giriş yap</button><button class="btn alt" id="signup" type="button">Kayıt ol</button></div>
     <button class="linkbtn" id="forgot" type="button">Şifremi unuttum</button>
@@ -402,17 +402,17 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="card">
         <div class="s-info">
         <h3>Kullanıcılar</h3>
-        <p class="hint">Eklediğin kişi kendi e-postasıyla girer; soruları yanıtlar ve ürünleri yönetir. Ayarları göremez ve değiştiremez.</p>
+        <p class="hint">Eklediğin kişi kullanıcı adı ve parolasıyla girer; soruları yanıtlar ve ürünleri yönetir. Ayarları göremez ve değiştiremez. Parolasını unutursa buradan yenile.</p>
         </div>
         <div class="s-body">
         <div id="user-list"></div>
         <form id="user-form">
-          <label for="user-email">E-posta</label><input id="user-email" type="email" autocomplete="off" maxlength="254" required data-1p-ignore data-lpignore="true">
-          <p class="hint">Parola otomatik oluşturulur.</p>
+          <label for="user-name">Kullanıcı adı</label><input id="user-name" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required data-1p-ignore data-lpignore="true">
+          <p class="hint">En az 3 karakter; harf, rakam, nokta, tire. Parola otomatik oluşturulur.</p>
           <div class="row"><button class="btn" id="user-add" type="submit">Kullanıcı ekle</button></div>
         </form>
         <div class="newuser" id="user-new" role="status" hidden>
-          <p><b id="un-email"></b> eklendi. Parola bir daha gösterilmez; şimdi kopyalayıp ilet.</p>
+          <p><b id="un-name"></b> için yeni parola. Bir daha gösterilmez; şimdi kopyalayıp ilet.</p>
           <code id="un-pass"></code>
           <div class="row"><button class="btn" id="un-copy" type="button">Giriş bilgilerini kopyala</button><button class="btn alt" id="un-close" type="button">Kapat</button></div>
         </div>
@@ -511,6 +511,12 @@ function stores() {
   if (Array.isArray(st.stores)) return st.stores;
   return st.connected ? [{ id: null, name: "", seller_id: st.seller_id, connected: true, last_error: st.last_error }] : [];
 }
+// Yöneticinin eklediği kullanıcıların e-postası yoktur; giriş servisinde bu alan adıyla durur.
+// Alan adı ve ad kuralı sunucudakiyle (_shared/kullanici.js) aynı olmalı.
+const USER_DOMAIN = "@kullanici.invalid";
+const TR = { "ı": "i", "ş": "s", "ç": "c", "ğ": "g", "ö": "o", "ü": "u" };
+const loginEmail = (v) => v.includes("@") ? v.trim()
+  : v.trim().replace(/İ/g, "i").toLowerCase().normalize("NFC").replace(/[ışçğöü]/g, (c) => TR[c]) + USER_DOMAIN;
 const PLAT = { trendyol: "Trendyol", hepsiburada: "Hepsiburada" };
 const platOf = (s) => (s && s.platform) || "trendyol";
 const HB_MERCHANT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -553,7 +559,7 @@ function showTab() {
 // Aynı sekmede başka hesaba geçilince öncekinin yetkisi ve bilgileri kalmasın
 function resetUser(uid) {
   Object.assign(state, { uid, st: null, admin: undefined, qs: [], products: [], examples: [], store: "all", edits: {} });
-  closeEx(); closeForm(); closeNewUser(); $("#elist").innerHTML = $("#user-list").innerHTML = "";
+  closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list"].forEach((x) => ($(x).innerHTML = ""));
 }
 
 async function refresh() {
@@ -567,7 +573,7 @@ async function refresh() {
     return;
   }
   if (recovering) { $("#app").hidden = true; $("#recover").hidden = false; $("#newpass").focus(); return; }
-  $("#who").textContent = session.user.email;
+  $("#who").textContent = session.user.email.replace(USER_DOMAIN, "");
   showTab();
   try { state.st = await api("status"); } catch (e) { state.st = null; toast(e.message, true); }
   const waiting = !!state.st && state.st.approved === false;
@@ -1075,37 +1081,41 @@ async function loadUsers() {
   try {
     const { users } = await api("list_users");
     box.innerHTML = users.length ? `<div class="stores">${users.map((u) => `<div class="store">
-      <div><span class="sn">${esc(u.email)}</span><span class="sm-line">${u.last_sign_in_at ? `Son giriş: ${fmtDate(u.last_sign_in_at)}` : "Henüz giriş yapmadı"}</span></div>
-      <span class="acts"><button class="btn alt sm" type="button" data-udel="${esc(u.id)}">Sil</button></span>
+      <div><span class="sn">${esc(u.username)}</span><span class="sm-line">${u.last_sign_in_at ? `Son giriş: ${fmtDate(u.last_sign_in_at)}` : "Henüz giriş yapmadı"}</span></div>
+      <span class="acts"><button class="btn alt sm" type="button" data-ureset="${esc(u.id)}">Parolayı yenile</button><button class="btn alt sm" type="button" data-udel="${esc(u.id)}">Sil</button></span>
     </div>`).join("")}</div>` : `<p class="note" style="margin-top:0">Henüz kullanıcı eklenmedi.</p>`;
   } catch (e) { box.innerHTML = `<p class="note err" style="margin-top:0">Kullanıcılar alınamadı: ${esc(e.message)}</p>`; }
 }
-function closeNewUser() { $("#user-new").hidden = true; $("#un-email").textContent = ""; $("#un-pass").textContent = ""; }
+function closeNewUser() { $("#user-new").hidden = true; $("#un-name").textContent = ""; $("#un-pass").textContent = ""; }
+function showNewUser(r) { $("#un-name").textContent = r.username; $("#un-pass").textContent = r.password; $("#user-new").hidden = false; $("#user-new").scrollIntoView({ block: "nearest" }); }
 $("#un-close").onclick = closeNewUser;
 $("#user-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const b = $("#user-add"); b.disabled = true; b.textContent = "Ekleniyor…";
   try {
-    const r = await api("add_user", { email: $("#user-email").value });
-    $("#un-email").textContent = r.email; $("#un-pass").textContent = r.password; $("#user-new").hidden = false;
-    $("#user-email").value = ""; await loadUsers();
+    const r = await api("add_user", { username: $("#user-name").value });
+    $("#user-name").value = ""; showNewUser(r); await loadUsers();
   } catch (e) { toast(e.message, true); }
   b.disabled = false; b.textContent = "Kullanıcı ekle";
 };
 $("#un-copy").onclick = async () => {
-  const text = `Soru Asistanı\n${location.origin + location.pathname}\nE-posta: ${$("#un-email").textContent}\nParola: ${$("#un-pass").textContent}`;
+  const text = `Soru Asistanı\n${location.origin + location.pathname}\nKullanıcı adı: ${$("#un-name").textContent}\nParola: ${$("#un-pass").textContent}`;
   try { await navigator.clipboard.writeText(text); toast("Giriş bilgileri kopyalandı."); }
   catch { toast("Kopyalanamadı. Parolayı elle seçip kopyala.", true); }
 };
 $("#user-list").onclick = async (ev) => {
-  const t = ev.target; if (!t.dataset.udel) return;
+  const t = ev.target, { udel, ureset } = t.dataset; if (!udel && !ureset) return;
   if (t.dataset.armed !== "1") {
+    const label = t.textContent;
     t.dataset.armed = "1"; t.textContent = "Emin misin?";
-    setTimeout(() => { t.dataset.armed = ""; t.textContent = "Sil"; }, 4000);
+    setTimeout(() => { t.dataset.armed = ""; t.textContent = label; }, 4000);
     return;
   }
   t.disabled = true;
-  try { await api("delete_user", { user_id: t.dataset.udel }); toast("Kullanıcı silindi."); }
+  try {
+    if (ureset) showNewUser(await api("reset_user_password", { user_id: ureset }));
+    else { await api("delete_user", { user_id: udel }); closeNewUser(); toast("Kullanıcı silindi."); }
+  }
   catch (e) { toast(e.message, true); }
   await loadUsers();
 };
@@ -1243,10 +1253,11 @@ $("#mfa-form").onsubmit = async (ev) => {
 // ---------- Giriş ----------
 $("#auth-form").onsubmit = async (ev) => {
   ev.preventDefault();
-  const { error } = await sb.auth.signInWithPassword({ email: $("#email").value, password: $("#pass").value });
+  const { error } = await sb.auth.signInWithPassword({ email: loginEmail($("#email").value), password: $("#pass").value });
   if (error) $("#auth-msg").textContent = error.message;
 };
 $("#signup").onclick = async () => {
+  if (!$("#email").value.includes("@")) { $("#auth-msg").textContent = "Kayıt olmak için e-posta adresini yaz."; $("#email").focus(); return; }
   const { error } = await sb.auth.signUp({ email: $("#email").value, password: $("#pass").value });
   $("#auth-msg").textContent = error ? error.message : "Kayıt oluşturuldu. E-postandaki doğrulama bağlantısına tıkla, sonra giriş yap.";
 };
@@ -1272,7 +1283,8 @@ function checkPw(p1, p2) {
 }
 $("#forgot").onclick = async () => {
   const email = $("#email").value.trim(), msg = $("#auth-msg");
-  if (!email) { msg.textContent = "Önce e-posta adresini yaz, sonra Şifremi unuttum'a bas."; $("#email").focus(); return; }
+  if (!email) { msg.textContent = "Önce kullanıcı adını ya da e-posta adresini yaz, sonra Şifremi unuttum'a bas."; $("#email").focus(); return; }
+  if (!email.includes("@")) { msg.textContent = "Kullanıcı adıyla giriyorsan parolanı yöneticin yenileyebilir."; return; }
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
   msg.textContent = error ? pwErr(error.message) : "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.";
 };
