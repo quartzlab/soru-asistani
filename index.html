@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-Tyl3/xEF5ZyY8g5lEjKGSlZ5L4FJzjT+oXU/LYJtHn8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-Qgtf6U8D8m9/Zl51RiGoe55OnM6X1pxCKdlM10thoxU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -158,6 +158,13 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .qtext{font-size:15.5px;font-weight:500;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line;margin:6px 0 10px}
 .thread .note{margin:0 0 10px}
 .thread textarea{min-height:76px}
+.ask{margin-top:12px;padding:14px;border-radius:10px;background:var(--sunk);border:1px solid var(--line)}
+.ask .aq{font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
+.ask .aa{margin:6px 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.ask .adraft{margin:0 0 14px;padding-left:12px;border-left:2px solid var(--accent)}
+.ask .adraft p{color:var(--mute);overflow-wrap:anywhere;white-space:pre-wrap;margin-bottom:8px}
+.ask .ahint{color:var(--mute);font-size:13px;margin-bottom:10px}
+.thread .ask textarea{min-height:44px}
 .rfoot{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
 
 /* ürünler ve örnekler */
@@ -502,7 +509,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const TABS = ["sorular", "urunler", "ornekler", "ayarlar", "hesap"];
 const ADMIN_TABS = ["ornekler", "ayarlar"]; // asıl engel sunucuda ve veritabanında; burada yalnızca gizlenir
-const state = { st: null, qs: [], products: [], examples: [], store: "all", edits: {}, admin: undefined }; // edits: gönderilmemiş düzeltmeler, liste yeniden çizilince kaybolmasın
+const state = { st: null, qs: [], products: [], examples: [], store: "all", edits: {}, asks: {}, admin: undefined }; // edits: gönderilmemiş düzeltmeler, liste yeniden çizilince kaybolmasın; asks: AI'ye sor konuşmaları, sayfa kapanınca silinir
 
 // Mağazalar: sunucu "stores" listesi döndürüyorsa çoklu mağaza modu, döndürmüyorsa eski tek bağlantı
 const multiStore = () => !!state.st && Array.isArray(state.st.stores);
@@ -558,7 +565,7 @@ function showTab() {
 
 // Aynı sekmede başka hesaba geçilince öncekinin yetkisi ve bilgileri kalmasın
 function resetUser(uid) {
-  Object.assign(state, { uid, st: null, admin: undefined, qs: [], products: [], examples: [], store: "all", edits: {} });
+  Object.assign(state, { uid, st: null, admin: undefined, qs: [], products: [], examples: [], store: "all", edits: {}, asks: {} });
   closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list"].forEach((x) => ($(x).innerHTML = ""));
 }
 
@@ -755,7 +762,7 @@ function questionCard(q) {
     const v = state.edits[q.id] ?? (q.status === "skipped" ? "" : q.draft) ?? "";
     const err = q.error ? `<p class="note${q.status === "skipped" ? "" : " err"}">${esc(q.error)}</p>` : "";
     reply = `${err}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000" placeholder="Cevabını yaz">${esc(v)}</textarea>
-    <div class="rfoot">${help.buttons}<button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p>`;
+    <div class="rfoot">${help.buttons}<button class="btn alt sm" type="button" data-ask="${q.id}" aria-expanded="${!!state.asks[q.id]?.open}">AI'ye sor</button><button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
   }
   return `<article class="thread">
     <div class="prod"><span class="pname" title="${esc(q.product_name)}">${tag}${esc(q.product_name || "Ürün")}</span><time>${fmtDate(q.asked_at || q.created_at)}</time></div>
@@ -764,7 +771,39 @@ function questionCard(q) {
   </article>`;
 }
 
+// AI'ye sor: cevabı yalnızca paneldeki kişi görür, müşteriye bir şey gitmez
+const ASK_DEFAULT = "Bu soruya ne cevap verebilirim?";
+function askBox(id) {
+  const a = state.asks[id]; if (!a?.open) return "";
+  const turns = a.turns.map((t, i) => `<p class="aq">${esc(t.q)}</p><div class="aa">${esc(t.a)}</div>${t.draft ? `<div class="adraft"><p>${esc(t.draft)}</p><button class="btn alt sm" type="button" data-usedraft="${id}" data-i="${i}">Cevap alanına aktar</button></div>` : ""}`).join("");
+  return `<div class="ask">${turns || `<p class="ahint">Ürünlerine, örneklerine ve geçmiş cevaplarına bakar, kesin olmayan konuda tahminini de söyler. Müşteriye bir şey gönderilmez.</p>`}
+    ${a.busy ? `<p class="aq">${esc(a.busy)}</p><p class="ahint" role="status">Düşünüyor…</p>` : ""}${a.err ? `<p class="note err">${esc(a.err)}</p>` : ""}
+    <label class="sr" for="k${id}">AI'ye sorun</label><textarea id="k${id}" data-k="${id}" maxlength="1000" rows="2" placeholder="${turns ? "Devamını sor" : ASK_DEFAULT}">${esc(a.text)}</textarea>
+    <div class="rfoot"><button class="btn alt" type="button" data-asksend="${id}"${a.busy ? " disabled" : ""}>Sor</button></div></div>`;
+}
+function renderAsk(id, focus) {
+  const box = document.querySelector(`[data-askbox="${id}"]`); if (!box) return;
+  const had = box.contains(document.activeElement);
+  box.innerHTML = askBox(id);
+  if (focus || had) box.querySelector("textarea")?.focus({ preventScroll: true });
+}
+async function sendAsk(id) {
+  const a = state.asks[id]; if (!a || a.busy) return;
+  const q = a.text.trim() || (a.turns.length ? "" : ASK_DEFAULT); if (!q) return;
+  a.busy = q; a.text = ""; a.err = ""; renderAsk(id);
+  try {
+    const r = await api("ask", { id: Number(id), text: q, history: a.turns.slice(-6).map((t) => ({ q: t.q, a: t.draft ? `${t.a}\n\nMüşteriye önerdiğim cevap: ${t.draft}` : t.a })) });
+    a.turns.push({ q, a: r.answer, draft: r.draft });
+  } catch (e) { a.err = e.message; a.text ||= q; }
+  a.busy = ""; renderAsk(id);
+}
+$("#qlist").onkeydown = (ev) => {
+  const id = ev.target.dataset.k;
+  if (id && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendAsk(id); }
+};
+
 $("#qlist").oninput = (ev) => {
+  const k = ev.target.dataset.k; if (k) { state.asks[k].text = ev.target.value; return; }
   const id = ev.target.dataset.d; if (!id) return;
   state.edits[id] = ev.target.value;
 };
@@ -772,6 +811,17 @@ $("#qlist").oninput = (ev) => {
 const ALREADY = "Bu soru mağaza panelinden zaten yanıtlanmış, listeden kaldırıldı.";
 $("#qlist").onclick = async (ev) => {
   const t = ev.target;
+  if (t.dataset.ask) {
+    const id = t.dataset.ask, a = state.asks[id] ||= { open: false, text: "", turns: [], busy: "", err: "" };
+    a.open = !a.open; t.setAttribute("aria-expanded", String(a.open)); renderAsk(id, a.open);
+    return;
+  }
+  if (t.dataset.asksend) { sendAsk(t.dataset.asksend); return; }
+  if (t.dataset.usedraft) {
+    const id = t.dataset.usedraft, ta = document.querySelector(`[data-d="${id}"]`);
+    ta.value = state.edits[id] = state.asks[id].turns[t.dataset.i].draft; ta.focus();
+    return;
+  }
   if (t.dataset.addp) {
     location.hash = "#urunler"; showTab();
     if (t.dataset.hb) { $("#psearch").value = ""; ppage = 0; pplat = "all"; renderProducts(); openForm("", "", false, t.dataset.addp); $("#pid").focus(); }
