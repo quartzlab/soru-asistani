@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-bzD0/DIJJX+qKzBv7bj25/WUvoMbA69pSOFpWzu6/3Y=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-E9LMhAgbwYCjIypGREWPvwRLR9OvQ5If6DbppMEoaO4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -320,7 +320,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-ornekler" hidden>
-      <div class="page-head"><div><a class="crumb" href="#ayarlar">Ayarlar</a><h2>Örnekler</h2><p>Asistan cevap yazarken bu örneklerden soruya en çok benzeyenlere bakar: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
+      <div class="page-head"><div><a class="crumb" href="#ayarlar">Ayarlar</a><h2>Örnekler</h2><p>İstediğin kadar örnek ekleyebilirsin. Asistan her soruda hepsini tarar ve en çok benzeyenleri kullanır: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
       <div class="card" id="eform" hidden>
         <h3 id="eform-title">Yeni örnek</h3>
         <label for="eq">Müşteri sorusu</label><textarea id="eq" maxlength="1000"></textarea>
@@ -932,14 +932,19 @@ $("#csv").onchange = async (ev) => {
 // ---------- Örnekler ----------
 let editingEx = null;
 async function loadExamples() {
-  const { data, error } = await sb.from("examples").select("id,question,answer").order("created_at", { ascending: false }).limit(100);
-  if (error) { toast(error.message, true); return; }
-  state.examples = data; renderExamples();
+  const all = [];
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await sb.from("examples").select("id,question,answer").order("created_at", { ascending: false }).order("id").range(from, from + 499);
+    if (error) { toast(error.message, true); return; }
+    all.push(...data);
+    if (data.length < 500) break;
+  }
+  state.examples = all; renderExamples();
 }
 function renderExamples() {
   const box = $("#elist"), list = state.examples;
   if (!list.length) { box.innerHTML = `<div class="empty"><h3>Henüz örnek yok</h3><p>İstediğin üslupta birkaç soru ve cevap ekle; asistan cevap yazarken bunlara bakar.</p></div>`; return; }
-  box.innerHTML = `<div class="plist">${list.map((e, i) => `<div class="erow"><span class="eq">${esc(e.question)}</span><span class="acts"><span class="pill ${i < 6 ? "ok" : ""}">${i < 6 ? "Kullanılıyor" : "Kullanılmıyor"}</span><button class="btn alt sm" type="button" data-eedit="${e.id}">Düzenle</button><button class="btn alt sm" type="button" data-edel="${e.id}">Sil</button></span><span class="ea">${esc(e.answer)}</span></div>`).join("")}</div>`;
+  box.innerHTML = `<div class="plist">${list.map((e) => `<div class="erow"><span class="eq">${esc(e.question)}</span><span class="acts"><button class="btn alt sm" type="button" data-eedit="${e.id}">Düzenle</button><button class="btn alt sm" type="button" data-edel="${e.id}">Sil</button></span><span class="ea">${esc(e.answer)}</span></div>`).join("")}</div>`;
 }
 function openEx(e) {
   editingEx = e ? e.id : null;
