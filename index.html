@@ -4,8 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qriW9M9wpj2LUBxkMQch9qIKkrvF6uaF7I5nrvjS+v4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-bzD0/DIJJX+qKzBv7bj25/WUvoMbA69pSOFpWzu6/3Y=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#eef2f0">
+<script>
+// Tema, sayfa çizilmeden uygulanır ki açılışta yanlış renk görünmesin. Seçim bu cihazda saklanır.
+const darkQuery = matchMedia("(prefers-color-scheme:dark)");
+let theme = "auto";
+try { theme = localStorage.getItem("theme") || "auto"; } catch {}
+function applyTheme() {
+  const dark = theme === "dark" || (theme !== "light" && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1110" : "#eef2f0";
+}
+applyTheme();
+darkQuery.addEventListener("change", applyTheme);
+</script>
 <title>Soru Asistanı</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -14,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Manrope:wght@600..700&family=Source+Code+Pro:wght@400..500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f0;--panel:#fff;--sunk:#f4f7f6;--ink:#16201c;--mute:#5a6762;--faint:#8a9792;--line:#dce3e0;--chip:#e7edea;--accent:#0c6a57;--accent-ink:#fff;--soft:#dbeee8;--warn:#a35800;--warn-bg:#fcefdb;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#0c6a57;--ok-bg:#dbeee8;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1110;--panel:#141a18;--sunk:#1a2220;--ink:#e5ebe9;--mute:#97a69f;--faint:#6d7b75;--line:#24302c;--chip:#202a27;--accent:#55c9ab;--accent-ink:#05211a;--soft:#13302a;--warn:#f1b25c;--warn-bg:#33260e;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#55c9ab;--ok-bg:#13302a}}
+:root{color-scheme:light;--bg:#eef2f0;--panel:#fff;--sunk:#f4f7f6;--ink:#16201c;--mute:#5a6762;--faint:#8a9792;--line:#dce3e0;--chip:#e7edea;--accent:#0c6a57;--accent-ink:#fff;--soft:#dbeee8;--warn:#a35800;--warn-bg:#fcefdb;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#0c6a57;--ok-bg:#dbeee8;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1110;--panel:#141a18;--sunk:#1a2220;--ink:#e5ebe9;--mute:#97a69f;--faint:#6d7b75;--line:#24302c;--chip:#202a27;--accent:#55c9ab;--accent-ink:#05211a;--soft:#13302a;--warn:#f1b25c;--warn-bg:#33260e;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#55c9ab;--ok-bg:#13302a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -390,6 +404,16 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="s-body">
         <p class="note" id="push-note" hidden></p>
         <div class="row"><button class="btn" id="push-toggle" type="button" hidden>Bildirimleri aç</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="s-info">
+        <h3>Tema</h3>
+        <p class="hint">Otomatik, cihazının gündüz ve gece ayarına uyar. Seçim yalnızca bu cihazda geçerlidir.</p>
+        </div>
+        <div class="s-body">
+        <div class="seg" id="theme" role="group" aria-label="Tema"><button type="button" data-theme-set="auto">Otomatik</button><button type="button" data-theme-set="light">Gündüz</button><button type="button" data-theme-set="dark">Gece</button></div>
         </div>
       </div>
 
@@ -1051,6 +1075,19 @@ if (canPush) navigator.serviceWorker.addEventListener("message", (e) => {
   if (e.data !== "sorular" || $("#app").hidden) return;
   location.hash = "#sorular"; loadQuestions();
 });
+
+// ---------- Tema ----------
+function renderTheme() {
+  const cur = theme === "light" || theme === "dark" ? theme : "auto";
+  document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.themeSet === cur));
+}
+$("#theme").onclick = (ev) => {
+  const v = ev.target.closest("[data-theme-set]")?.dataset.themeSet; if (!v) return;
+  theme = v;
+  try { localStorage.setItem("theme", v); } catch {}
+  applyTheme(); renderTheme();
+};
+renderTheme();
 
 // ---------- İki adımlı doğrulama ----------
 let mfaPending = null;
