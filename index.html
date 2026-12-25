@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-ui3g2SrEA9NTuqNo+MVelAR4UyZsone8bdsXVB7Xtqo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-ui3g2SrEA9NTuqNo+MVelAR4UyZsone8bdsXVB7Xtqo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -19,6 +19,8 @@ function applyTheme() {
 }
 applyTheme();
 darkQuery.addEventListener("change", applyTheme);
+// Safari, viewport'taki yakınlaştırma yasağını yok sayar; dokunmatik cihazda iki parmak hareketi burada durdurulur.
+if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturestart", (e) => e.preventDefault());
 </script>
 <title>Soru Asistanı</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,7 +33,8 @@ darkQuery.addEventListener("change", applyTheme);
 :root{color-scheme:light;--bg:#eef2f0;--panel:#fff;--sunk:#f4f7f6;--ink:#16201c;--mute:#5a6762;--faint:#8a9792;--line:#dce3e0;--chip:#e7edea;--accent:#0c6a57;--accent-ink:#fff;--soft:#dbeee8;--warn:#a35800;--warn-bg:#fcefdb;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#0c6a57;--ok-bg:#dbeee8;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d1110;--panel:#141a18;--sunk:#1a2220;--ink:#e5ebe9;--mute:#97a69f;--faint:#6d7b75;--line:#24302c;--chip:#202a27;--accent:#55c9ab;--accent-ink:#05211a;--soft:#13302a;--warn:#f1b25c;--warn-bg:#33260e;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#55c9ab;--ok-bg:#13302a}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+/* telefonda uygulama gibi sabit ölçü: kaydırma serbest, parmakla yakınlaştırma kapalı */
+html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.brand{font-family:var(--head)}
 h1,h2,h3,p{margin:0}
@@ -232,6 +235,10 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .prow{grid-template-columns:1fr}.prow .i,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   .erow{grid-template-columns:1fr}.erow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   #toast{bottom:92px}
+}
+/* iPhone, yazısı 16px'ten küçük kutuya dokununca sayfayı kendiliğinden yakınlaştırır */
+@media (max-width:760px),(pointer:coarse){
+  input[type=text],input[type=email],input[type=password],input[type=search],textarea,select{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
