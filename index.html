@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-E2vLHkjSX8Jd5DcC11ywz9Bc5SSTFr22X/P8umxu07s=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ivMkPX4iEeGpd7t5QfxtRXXCZ7/m5Yc92dJBcQxxJZg=' 'sha256-HsiR+GHuJ/FYLE74QoXLhQOm1vm8VLQpOn8emTbLsDA=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -760,9 +760,11 @@ function questionCard(q) {
   else {
     const draft = q.status === "pending_review", help = draft ? { why: "", buttons: "" } : skipHelp(q);
     const v = state.edits[q.id] ?? (q.status === "skipped" ? "" : q.draft) ?? "";
+    // Ücretli olduğu için yalnızca yöneticiye açık; asıl engel sunucuda
+    const ask = state.admin ? `<button class="btn alt sm" type="button" data-ask="${q.id}" aria-expanded="${!!state.asks[q.id]?.open}">AI'ye sor</button>` : "";
     const err = q.error ? `<p class="note${q.status === "skipped" ? "" : " err"}">${esc(q.error)}</p>` : "";
     reply = `${err}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000" placeholder="Müşteriye gidecek cevabı yaz">${esc(v)}</textarea>
-    <div class="rfoot">${help.buttons}<button class="btn alt sm" type="button" data-ask="${q.id}" aria-expanded="${!!state.asks[q.id]?.open}">AI'ye sor</button><button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Müşteriye gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
+    <div class="rfoot">${help.buttons}${ask}<button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Müşteriye gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
   }
   return `<article class="thread">
     <div class="prod"><span class="pname" title="${esc(q.product_name)}">${tag}${esc(q.product_name || "Ürün")}</span><time>${fmtDate(q.asked_at || q.created_at)}</time></div>
