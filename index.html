@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-lL5RJZ0Jj8okV8X8qaOCHoJzTtLXeUM5cAhm/5cJF8M=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-xT3fpCtsZ+H4s9T8g+HmHzJnBaYgGrOyRUMakoAenXQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -261,10 +261,10 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   <form class="gate-card" id="auth-form">
     <span class="mark" aria-hidden="true"></span>
     <h1>Soru Asistanı</h1>
-    <p class="sub">Trendyol müşteri sorularına hazır cevaplar. Hesabın yoksa e-postanla kayıt ol.</p>
+    <p class="sub">Trendyol müşteri sorularına hazır cevaplar.</p>
     <label for="email" style="margin-top:0">Kullanıcı adı veya e-posta</label><input id="email" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label for="pass">Parola</label><input id="pass" type="password" autocomplete="current-password" required>
-    <div class="row"><button class="btn" id="login" type="submit">Giriş yap</button><button class="btn alt" id="signup" type="button">Kayıt ol</button></div>
+    <div class="row"><button class="btn" id="login" type="submit">Giriş yap</button></div>
     <button class="linkbtn" id="forgot" type="button">Şifremi unuttum</button>
     <p class="note" id="auth-msg" role="status"></p>
   </form>
@@ -1379,11 +1379,6 @@ $("#auth-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email: loginEmail($("#email").value), password: $("#pass").value });
   if (error) $("#auth-msg").textContent = error.message;
-};
-$("#signup").onclick = async () => {
-  if (!$("#email").value.includes("@")) { $("#auth-msg").textContent = "Kayıt olmak için e-posta adresini yaz."; $("#email").focus(); return; }
-  const { error } = await sb.auth.signUp({ email: $("#email").value, password: $("#pass").value });
-  $("#auth-msg").textContent = error ? error.message : "Kayıt oluşturuldu. E-postandaki doğrulama bağlantısına tıkla, sonra giriş yap.";
 };
 $("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logout4").onclick = async () => {
   // Çıkış yapılan cihaza soru bildirimi gitmesin; takılırsa çıkışı bekletmesin
