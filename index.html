@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-ui3g2SrEA9NTuqNo+MVelAR4UyZsone8bdsXVB7Xtqo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-gpqZh9QfbyVjtfeu6gI4qHuzld7vdY/fGWTo0UIR2eo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -184,6 +184,13 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prow .pname{justify-self:start;max-width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .prow .pname:hover,.prow .pname[aria-expanded=true]{color:var(--accent)}
 .prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.mstore{margin-top:20px}
+.mstore h4{margin:0;font-size:14px;font-weight:600}
+.mrow{padding:12px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.mstore .note + .mrow{margin-top:10px}
+.mrow p{margin-top:4px}
+.mrow .mq{font-size:14px;font-weight:500}
+.mrow .mm{color:var(--mute)}
 #pfilters{border-bottom:1px solid var(--line);margin-bottom:12px}
 .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px;color:var(--mute);font-size:13px}
 .prow .acts,.erow .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -345,6 +352,12 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <h3>Mağazadan ürünleri çek</h3>
         <p class="hint">Trendyol ve Hepsiburada mağazalarındaki ürünlerin başlık, açıklama ve özelliklerini buraya aktarır. Yeni ürünler eklenir; kayıtlı bilgiler değişmez. Hepsiburada ürünü barkodla kayıtlı bir ürüne uyuyorsa stok kodu o ürüne eklenir. Ürün sayısına göre bir iki dakika sürebilir.</p>
         <div class="row"><button class="btn alt" id="pimport" type="button">Mağazalardan ürünleri çek</button></div>
+      </div>
+      <div class="card" id="mcard" hidden>
+        <h3>Soru ve ürün eşleşmesini kontrol et</h3>
+        <p class="hint">Her mağazadan cevaplanmış en yeni 50 soruyu yeniden çeker ve kayıtlı ürünlerle eşleşip eşleşmediğini gösterir. Hiçbir kaydı değiştirmez, müşteriye bir şey göndermez.</p>
+        <div class="row"><button class="btn alt" id="mcheck" type="button">Eşleşmeleri kontrol et</button></div>
+        <div id="mresult" role="status"></div>
       </div>
       <div class="card">
         <h3>CSV ile ürün yükle</h3>
@@ -590,7 +603,7 @@ async function api(action, extra = {}) {
 function showTab() {
   let t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "sorular";
   if (ADMIN_TABS.includes(t) && state.admin === false) t = "sorular";
-  $('[data-tab="ayarlar"]').hidden = !state.admin;
+  $('[data-tab="ayarlar"]').hidden = !state.admin; $("#mcard").hidden = !state.admin;
   TABS.forEach((n) => {
     $("#tab-" + n).hidden = n !== t || (ADMIN_TABS.includes(n) && !state.admin); // yetki belli olana kadar ayarlar görünmez
     const a = document.querySelector(`[data-tab="${n}"]`);
@@ -603,7 +616,7 @@ function showTab() {
 // Aynı sekmede başka hesaba geçilince öncekinin yetkisi ve bilgileri kalmasın
 function resetUser(uid) {
   Object.assign(state, { uid, st: null, admin: undefined, qs: [], products: [], examples: [], store: "all", edits: {}, asks: {} });
-  closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list"].forEach((x) => ($(x).innerHTML = ""));
+  closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list", "#mresult"].forEach((x) => ($(x).innerHTML = ""));
 }
 
 async function refresh() {
@@ -1074,6 +1087,37 @@ $("#pimport").onclick = async (ev) => {
   await loadProducts(); renderQuestions();
   const msg = `${added} yeni ürün eklendi, ${filled} boş ürünün bilgisi dolduruldu, ${kept} ürünün bilgisi korundu.${linked ? ` ${linked} ürüne Hepsiburada stok kodu eklendi.` : ""}${partial ? " Ürün çok olduğu için hepsi çekilemedi; tekrar bas." : ""}`;
   toast(errs.length ? `${msg} Hata: ${errs.join(" · ")}` : msg, !!errs.length);
+};
+// Cevaplanmış soruların kayıtlı ürünle eşleşmesi. Eşleştirmeyi, soruları cevaplarken kullandığı kodla sunucu yapar.
+const MATCH_BY = { hb_codes: "Hepsiburada stok kodu", product_main_id: "ürün kodu", barcodes: "barkod" };
+function matchRow(x, plat) {
+  const m = x.match, url = productUrl(x), codes = x.codes.map((c) => `<code>${esc(c)}</code>`).join(" ");
+  const pill = !m ? '<span class="pill bad">Eşleşmedi</span>' : m.empty ? '<span class="pill warn">Ürün bilgisi boş</span>' : '<span class="pill ok">Eşleşti</span>';
+  const result = m ? `Kayıtlı ürün: ${esc(m.title || "Bilgi girilmemiş")} <code>${esc(m.product_main_id)}</code>, ${MATCH_BY[m.by] || ""} ile eşleşti`
+    : x.codes.length ? "Bu kodlar kayıtlı hiçbir üründe yok." : `${PLAT[plat]} bu soruya ürün kodu göndermedi.`;
+  return `<div class="mrow">${pill} <span class="mm">${esc(fmtDate(x.asked_at))}</span><p class="mq">${esc(x.question)}</p>
+    <p class="mm">Sorudaki ürün: ${esc(x.product_name || "adı gelmedi")} ${codes}${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Ürüne git</a>` : ""}</p><p class="mm">${result}</p></div>`;
+}
+function matchStore(s, r) {
+  const head = `<h4>${esc(storeName(s))} <span class="stag">${PLAT[platOf(s)]}</span></h4>`;
+  if (r.error) return `<div class="mstore">${head}<p class="note err">Kontrol edilemedi: ${esc(r.error)}</p></div>`;
+  const rank = (x) => (!x.match ? 0 : x.match.empty ? 1 : 2), n = [0, 0, 0];
+  r.items.forEach((x) => n[rank(x)]++);
+  const sum = r.items.length ? `${r.items.length} sorudan ${n[2]} tanesi eşleşti, ${n[0]} tanesi eşleşmedi${n[1] ? `, ${n[1]} tanesinin ürün bilgisi boş` : ""}.` : r.partial ? "" : "Son 3 ayda cevaplanmış soru bulunamadı.";
+  // Sıralama kararlıdır: sorunlular önce, kendi içinde en yeniden eskiye
+  return `<div class="mstore">${head}<p class="note">${sum}${r.partial ? " Süre yetmediği için bütün sorulara bakılamadı." : ""}</p>${[...r.items].sort((a, b) => rank(a) - rank(b)).map((x) => matchRow(x, platOf(s))).join("")}</div>`;
+}
+$("#mcheck").onclick = async (ev) => {
+  const list = stores().filter((s) => s.id != null), btn = ev.currentTarget, uid = state.uid;
+  if (!list.length) { toast("Önce Ayarlar'dan bir mağaza ekle.", true); return; }
+  btn.disabled = true; $("#mresult").innerHTML = "";
+  for (const [i, s] of list.entries()) {
+    btn.textContent = list.length > 1 ? `Kontrol ediliyor (${i + 1}/${list.length}): ${storeName(s)}…` : "Kontrol ediliyor…";
+    let r; try { r = await api("check_matches", { store_id: s.id }); } catch (e) { r = { error: e.message }; }
+    if (state.uid !== uid) break; // bu arada başka hesaba geçildi
+    $("#mresult").insertAdjacentHTML("beforeend", matchStore(s, r));
+  }
+  btn.disabled = false; btn.textContent = "Eşleşmeleri kontrol et";
 };
 $("#csv").onchange = async (ev) => {
   const f = ev.target.files[0]; if (!f) return;
