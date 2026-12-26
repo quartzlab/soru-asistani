@@ -89,7 +89,10 @@ button,input,textarea,select{font:inherit;color:inherit}
 main{padding:40px 32px 80px;max-width:1040px;width:100%;margin:0 auto;min-width:0}
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .page-head h2{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
-.page-head p{color:var(--mute);margin-top:4px;max-width:66ch;font-size:13.5px}
+.page-head p,.lead{color:var(--mute);margin-top:4px;max-width:66ch;font-size:13.5px}
+.page-head:has(+ .lead){margin-bottom:0}
+.lead{margin-bottom:24px}
+#store-filter-row{flex-basis:100%;margin:0}
 .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
 /* ortak */
@@ -231,6 +234,11 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .only-mobile-inline{display:inline-flex}
   .nav a .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;line-height:17px;font-size:11px;padding:0 5px}
   main{padding:22px 16px calc(104px + env(safe-area-inset-bottom))}
+  /* başlık ve üst menü sabit kalır, yalnızca altındaki içerik kayar */
+  .page-head{position:sticky;top:env(safe-area-inset-top);z-index:8;align-items:center;gap:10px 16px;margin:-22px -16px 16px;padding:14px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .page-head:has(+ .lead){margin-bottom:12px}
+  .lead{margin:0 0 16px}
+  html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
   .page-head h2{font-size:20px}
   .thread{padding:14px}
   .prod:has(.golink){flex-wrap:wrap;row-gap:4px}
@@ -243,6 +251,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 @media (max-width:760px),(pointer:coarse){
   input[type=text],input[type=email],input[type=password],input[type=search],textarea,select{font-size:16px}
 }
+/* ana ekrandan açılınca sayfa uçlarda esneyip sabit başlığı oynatmasın */
+@media (display-mode:standalone){html{overscroll-behavior-y:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -310,14 +320,15 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="page-head">
         <div><h2>Sorular</h2><p id="qcount"></p></div>
         <div class="head-actions"><span class="conn" id="conn-pill" hidden></span><button class="btn alt" id="check-now" type="button">Şimdi kontrol et</button></div>
+        <div class="row" id="store-filter-row" hidden><label for="store-filter" class="sr">Mağaza</label><select id="store-filter" style="max-width:260px"></select></div>
       </div>
       <div class="banner" id="err-banner" hidden></div>
-      <div class="row" id="store-filter-row" style="margin:-4px 0 14px" hidden><label for="store-filter" class="sr">Mağaza</label><select id="store-filter" style="max-width:260px"></select></div>
       <div id="qlist"></div>
     </section>
 
     <section id="tab-urunler" hidden>
-      <div class="page-head"><div><h2>Ürünler</h2><p><span id="pcount">0</span> ürün kayıtlı. Asistan ürün sorularını bu bilgilerle cevaplar. Bir ürünün bilgisini görmek için adına tıkla.</p></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
+      <div class="page-head"><div><h2>Ürünler</h2></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
+      <p class="lead"><span id="pcount">0</span> ürün kayıtlı. Asistan ürün sorularını bu bilgilerle cevaplar. Bir ürünün bilgisini görmek için adına tıkla.</p>
       <div class="card" id="pform" hidden>
         <h3 id="pform-title">Yeni ürün ekle</h3>
         <p class="hint">Ürün kodu Trendyol'daki <code>product_main_id</code> (Model Kodu) ile birebir aynı olmalı. Var olan bir kodu girersen bilgisi güncellenir.</p>
@@ -344,7 +355,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-ornekler" hidden>
-      <div class="page-head"><div><a class="crumb" href="#ayarlar">Ayarlar</a><h2>Örnekler</h2><p>İstediğin kadar örnek ekleyebilirsin. Asistan her soruda hepsini tarar ve en çok benzeyenleri kullanır: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
+      <div class="page-head"><div><a class="crumb" href="#ayarlar">Ayarlar</a><h2>Örnekler</h2></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
+      <p class="lead">İstediğin kadar örnek ekleyebilirsin. Asistan her soruda hepsini tarar ve en çok benzeyenleri kullanır: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p>
       <div class="card" id="eform" hidden>
         <h3 id="eform-title">Yeni örnek</h3>
         <label for="eq">Müşteri sorusu</label><textarea id="eq" maxlength="1000"></textarea>
@@ -355,7 +367,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-ayarlar" hidden>
-      <div class="page-head"><div><h2>Ayarlar</h2><p>Bağlantı bilgileri şifreli saklanır ve kaydedildikten sonra bir daha gösterilmez.</p></div></div>
+      <div class="page-head"><div><h2>Ayarlar</h2></div></div>
+      <p class="lead">Bağlantı bilgileri şifreli saklanır ve kaydedildikten sonra bir daha gösterilmez.</p>
       <div class="sgrid">
 
       <div class="card">
@@ -443,7 +456,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-hesap" hidden>
-      <div class="page-head"><div><h2>Hesabım</h2><p>Buradaki ayarlar yalnızca seni etkiler.</p></div></div>
+      <div class="page-head"><div><h2>Hesabım</h2></div></div>
+      <p class="lead">Buradaki ayarlar yalnızca seni etkiler.</p>
       <div class="sgrid">
 
       <div class="card">
