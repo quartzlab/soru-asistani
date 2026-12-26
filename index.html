@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-ui3g2SrEA9NTuqNo+MVelAR4UyZsone8bdsXVB7Xtqo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-DcXMRF7g0EjBxAyYmO/bY8cimGQc+y77AY1NAdTsJJ4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -360,7 +360,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     <section id="tab-ornekler" hidden>
       <div class="page-head"><div><a class="crumb" href="#ayarlar">Ayarlar</a><h2>Örnekler</h2></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
       <div class="scroll">
-      <p class="lead">İstediğin kadar örnek ekleyebilirsin. Asistan her soruda hepsini tarar ve en çok benzeyenleri kullanır: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p>
+      <p class="lead">İstediğin kadar örnek ekleyebilirsin. Asistan her soruda hepsini tarar ve en çok benzeyenleri kullanır: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Ürüne özgü bilgiler Ürünler sayfasından alınır.</p>
       <div class="card" id="eform" hidden>
         <h3 id="eform-title">Yeni örnek</h3>
         <label for="eq">Müşteri sorusu</label><textarea id="eq" maxlength="1000"></textarea>
@@ -826,7 +826,7 @@ const ASK_DEFAULT = "Bu soruya ne cevap verebilirim?";
 function askBox(id) {
   const a = state.asks[id]; if (!a?.open) return "";
   const turns = a.turns.map((t, i) => `<p class="aq">${esc(t.q)}</p><div class="aa">${esc(t.a)}</div>${t.draft ? `<div class="adraft"><p>${esc(t.draft)}</p><button class="btn alt sm" type="button" data-usedraft="${id}" data-i="${i}">Cevap alanına aktar</button></div>` : ""}`).join("");
-  return `<div class="ask">${turns || `<p class="ahint">Ürünlerine, örneklerine ve geçmiş cevaplarına bakar, kesin olmayan konuda tahminini de söyler. Müşteriye bir şey gönderilmez.</p>`}
+  return `<div class="ask">${turns || `<p class="ahint">Ürünlerine ve örneklerine bakar, kesin olmayan konuda tahminini de söyler. Müşteriye bir şey gönderilmez.</p>`}
     ${a.busy ? `<p class="aq">${esc(a.busy)}</p><p class="ahint" role="status">Düşünüyor…</p>` : ""}${a.err ? `<p class="note err">${esc(a.err)}</p>` : ""}
     <label class="sr" for="k${id}">AI'ye sorun</label><textarea id="k${id}" data-k="${id}" maxlength="1000" rows="2" placeholder="${turns ? "Devamını sor" : ASK_DEFAULT}">${esc(a.text)}</textarea>
     <div class="rfoot"><button class="btn alt" type="button" data-asksend="${id}"${a.busy ? " disabled" : ""}>Sor</button></div></div>`;
