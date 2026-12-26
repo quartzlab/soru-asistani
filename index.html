@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-RfusHku20oyIWsdSVmRJNHrE8uxmltQDuNrJrMrINcY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-ukhgPbSsbyrMq3KNFcEIaFB4aGdLrLTBA4OZhZwDDPg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -166,6 +166,13 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prod .golink{flex:none;margin:-8px auto -8px 0;padding:8px 0;color:var(--accent);font-weight:500;text-decoration:none;white-space:nowrap}
 .prod .golink:hover{text-decoration:underline}
 .qtext{font-size:15.5px;font-weight:500;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line;margin:6px 0 10px}
+.chat{display:flex;flex-direction:column;gap:6px;margin:10px 0 12px}
+.chat p{max-width:85%;padding:8px 12px;border-radius:12px;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
+.chat .them{align-self:flex-start;background:var(--sunk);border:1px solid var(--line);border-bottom-left-radius:3px}
+.chat .us{align-self:flex-end;background:var(--soft);border-bottom-right-radius:3px}
+.chat time{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
+.chat summary{padding:8px 0;color:var(--accent);font-size:13px;font-weight:500;cursor:pointer}
+.chat .older{display:flex;flex-direction:column;gap:6px}
 .thread .note{margin:0 0 10px}
 .thread textarea{min-height:76px}
 .ask{margin-top:12px;padding:14px;border-radius:10px;background:var(--sunk);border:1px solid var(--line)}
@@ -813,6 +820,15 @@ function kindNote(q) {
   return `<div class="kind"><span class="pill pending_review">Çıkarım, kontrol et</span>${q.ai_note ? `<p class="note">${esc(q.ai_note)}</p>` : ""}</div>`;
 }
 
+// Aynı müşterinin bu ürünle ilgili önceki mesajları ve verilen cevaplar; yoksa kart sade kalır
+const CHAT_SHOWN = 4;
+function chatHistory(q) {
+  const list = Array.isArray(q.thread) ? q.thread : []; if (!list.length) return "";
+  const bubble = (m) => `<p class="${m.from === "seller" ? "us" : "them"}"><span class="sr">${m.from === "seller" ? "Mağaza" : "Müşteri"}: </span>${esc(m.text)}${m.at ? `<time>${fmtDate(m.at)}</time>` : ""}</p>`;
+  const older = list.slice(0, -CHAT_SHOWN), recent = list.slice(-CHAT_SHOWN);
+  return `<div class="chat" role="group" aria-label="Müşteriyle önceki konuşma">${older.length ? `<details><summary>Önceki ${older.length} mesaj</summary><div class="older">${older.map(bubble).join("")}</div></details>` : ""}${recent.map(bubble).join("")}</div>`;
+}
+
 function questionCard(q) {
   const ss = stores().filter((s) => s.id != null), sto = ss.length > 1 ? ss.find((s) => String(s.id) === String(q.store_id)) : null;
   const tag = sto ? `<span class="stag">${esc(storeName(sto))}</span>` : "";
@@ -831,7 +847,7 @@ function questionCard(q) {
   }
   return `<article class="thread">
     <div class="prod"><span class="pname" title="${esc(q.product_name)}">${tag}${esc(q.product_name || "Ürün")}</span>${go}<time>${fmtDate(q.asked_at || q.created_at)}</time></div>
-    <p class="qtext">${esc(q.question_text)}</p>
+    ${chatHistory(q)}<p class="qtext">${esc(q.question_text)}</p>
     ${due}${reply}
   </article>`;
 }
