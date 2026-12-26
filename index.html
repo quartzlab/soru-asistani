@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-xT3fpCtsZ+H4s9T8g+HmHzJnBaYgGrOyRUMakoAenXQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-GIvZlXWumFxXebSrdV8ADfXjd187SV4mrvTwGzYIlFA=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eef2f0">
 <script>
@@ -1064,15 +1064,24 @@ $("#pimport").onclick = async (ev) => {
     .sort((a, b) => (platOf(a) === "hepsiburada") - (platOf(b) === "hepsiburada")); // Hepsiburada ürünleri Trendyol barkodlarıyla eşleşsin diye en son
   if (!list.length) { toast(state.admin === false ? "Önce yöneticinin bir mağaza eklemesi gerekir." : "Önce Ayarlar'dan bir mağaza ekle.", true); return; }
   const btn = ev.currentTarget; btn.disabled = true;
-  let added = 0, filled = 0, kept = 0, linked = 0, updated = 0, noDesc = 0, partial = false; const errs = [];
+  let added = 0, filled = 0, kept = 0, linked = 0, updated = 0, noDesc = 0, run; const errs = [];
   for (const [i, s] of list.entries()) {
-    btn.textContent = list.length > 1 ? `Çekiliyor (${i + 1}/${list.length}): ${storeName(s)}…` : "Ürünler çekiliyor…";
-    try { const r = await api("import_products", { store_id: s.id }); added += r.added || 0; filled += r.filled || 0; kept += r.kept || 0; linked += r.linked || 0; updated += r.updated || 0; noDesc += r.no_description || 0; partial ||= !!r.partial; }
+    const label = list.length > 1 ? `Çekiliyor (${i + 1}/${list.length}): ${storeName(s)}` : "Ürünler çekiliyor";
+    // Mağaza parça parça çekilir; next boş gelene kadar kaldığı yerden devam edilir
+    try {
+      for (let cursor = null, part = 1; ; part++) {
+        btn.textContent = `${label}${part > 1 ? `, bölüm ${part}` : ""}…`;
+        const r = await api("import_products", { store_id: s.id, cursor, run });
+        run = r.run; added += r.added || 0; filled += r.filled || 0; kept += r.kept || 0; linked += r.linked || 0; updated += r.updated || 0; noDesc += r.no_description || 0;
+        if (!r.next) break;
+        cursor = r.next;
+      }
+    }
     catch (e) { errs.push(`${storeName(s)}: ${e.message}`); }
   }
   btn.disabled = false; btn.textContent = "Mağazalardan ürünleri çek";
   await loadProducts(); renderQuestions();
-  const msg = `${added} yeni ürün eklendi, ${filled} boş ürünün bilgisi dolduruldu, ${kept} ürünün bilgisi korundu.${updated ? ` ${updated} ürünün bilgisi ad ve açıklamaya sadeleşti.` : ""}${noDesc ? ` ${noDesc} ürünün açıklaması boş, yalnızca adı yazıldı.` : ""}${linked ? ` ${linked} ürüne Hepsiburada stok kodu eklendi.` : ""}${partial ? " Ürün çok olduğu için hepsi çekilemedi; tekrar bas." : ""}`;
+  const msg = `${added} yeni ürün eklendi, ${filled} boş ürünün bilgisi dolduruldu, ${updated} ürünün açıklaması güncellendi, ${kept} üründe değişiklik yoktu.${noDesc ? ` ${noDesc} ürünün açıklaması boş, yalnızca adı yazıldı.` : ""}${linked ? ` ${linked} ürüne Hepsiburada stok kodu eklendi.` : ""}`;
   toast(errs.length ? `${msg} Hata: ${errs.join(" · ")}` : msg, !!errs.length);
 };
 $("#csv").onchange = async (ev) => {
