@@ -90,7 +90,7 @@ main{padding:40px 32px 80px;max-width:1040px;width:100%;margin:0 auto;min-width:
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .page-head h2{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
 .page-head p,.lead{color:var(--mute);margin-top:4px;max-width:66ch;font-size:13.5px}
-.page-head:has(+ .lead){margin-bottom:0}
+.page-head:has(+ .scroll > .lead){margin-bottom:0}
 .lead{margin-bottom:24px}
 #store-filter-row{flex-basis:100%;margin:0}
 .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -217,11 +217,14 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 #toast.err{background:var(--bad);color:#fff}
 
 @media (max-width:760px){
-  .shell{grid-template-columns:minmax(0,1fr)}
-  /* sayfa kayarken yazılar iPhone'un saat ve pil göstergesinin altına girmesin */
-  body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top);background:var(--bg);z-index:9}
+  /* sayfanın kendisi kaymaz: başlık üstte, menü altta durur, yalnızca aradaki .scroll kayar */
+  body:has(#app:not([hidden])){overflow:hidden}
+  .shell{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
+  main > section{flex:1;min-height:0;display:flex;flex-direction:column}
+  .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 24px}
   /* env() değerleri yalnızca viewport-fit=cover ile dolar; menü iPhone'un alt çizgisinin üstünde kalır */
-  .rail{position:fixed;inset:auto 0 0 0;height:auto;z-index:10;flex-direction:row;padding:6px calc(6px + env(safe-area-inset-right)) max(6px,calc(env(safe-area-inset-bottom) - 9px)) calc(6px + env(safe-area-inset-left));border-right:0;border-top:1px solid var(--line);gap:0}
+  .rail{position:static;order:1;flex:none;height:auto;flex-direction:row;padding:6px 6px max(6px,calc(env(safe-area-inset-bottom) - 9px));border-right:0;border-top:1px solid var(--line);gap:0}
   .brand,.who{display:none}
   .only-mobile{display:block}
   .nav{flex-direction:row;flex:1;justify-content:space-around;gap:0}
@@ -233,12 +236,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .nav a.parent-active{background:var(--soft);color:var(--accent)}
   .only-mobile-inline{display:inline-flex}
   .nav a .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;line-height:17px;font-size:11px;padding:0 5px}
-  main{padding:22px 16px calc(104px + env(safe-area-inset-bottom))}
-  /* başlık ve üst menü sabit kalır, yalnızca altındaki içerik kayar */
-  .page-head{position:sticky;top:env(safe-area-inset-top);z-index:8;align-items:center;gap:10px 16px;margin:-22px -16px 16px;padding:14px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
-  .page-head:has(+ .lead){margin-bottom:12px}
+  .page-head,.page-head:has(+ .scroll > .lead){flex:none;align-items:center;gap:10px 16px;margin:0;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
   .lead{margin:0 0 16px}
-  html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
   .page-head h2{font-size:20px}
   .thread{padding:14px}
   .prod:has(.golink){flex-wrap:wrap;row-gap:4px}
@@ -322,12 +321,15 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="head-actions"><span class="conn" id="conn-pill" hidden></span><button class="btn alt" id="check-now" type="button">Şimdi kontrol et</button></div>
         <div class="row" id="store-filter-row" hidden><label for="store-filter" class="sr">Mağaza</label><select id="store-filter" style="max-width:260px"></select></div>
       </div>
+      <div class="scroll">
       <div class="banner" id="err-banner" hidden></div>
       <div id="qlist"></div>
+      </div>
     </section>
 
     <section id="tab-urunler" hidden>
       <div class="page-head"><div><h2>Ürünler</h2></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
+      <div class="scroll">
       <p class="lead"><span id="pcount">0</span> ürün kayıtlı. Asistan ürün sorularını bu bilgilerle cevaplar. Bir ürünün bilgisini görmek için adına tıkla.</p>
       <div class="card" id="pform" hidden>
         <h3 id="pform-title">Yeni ürün ekle</h3>
@@ -352,10 +354,12 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <input id="psearch" type="search" placeholder="Ürün ara (kod veya bilgi)" aria-label="Ürün ara">
       <div class="seg" id="pfilters" role="group" aria-label="Pazaryeri filtresi" hidden></div>
       <div id="plist"></div>
+      </div>
     </section>
 
     <section id="tab-ornekler" hidden>
       <div class="page-head"><div><a class="crumb" href="#ayarlar">Ayarlar</a><h2>Örnekler</h2></div><button class="btn" id="eadd" type="button">Örnek ekle</button></div>
+      <div class="scroll">
       <p class="lead">İstediğin kadar örnek ekleyebilirsin. Asistan her soruda hepsini tarar ve en çok benzeyenleri kullanır: üslubunu taklit eder, kargo, fatura, iade gibi mağazanın geneli için geçerli bilgileri kullanır. Son 3 ayda mağaza panelinden verdiğin cevapların en benzerlerini de kendisi bulup kullanır; onları buraya eklemen gerekmez. Ürüne özgü bilgiler Ürünler sayfasından ve aynı ürün için verdiğin geçmiş cevaplardan alınır.</p>
       <div class="card" id="eform" hidden>
         <h3 id="eform-title">Yeni örnek</h3>
@@ -364,10 +368,12 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="row"><button class="btn" id="esave" type="button">Örneği kaydet</button><button class="btn alt" id="ecancel" type="button">Vazgeç</button></div>
       </div>
       <div id="elist"></div>
+      </div>
     </section>
 
     <section id="tab-ayarlar" hidden>
       <div class="page-head"><div><h2>Ayarlar</h2></div></div>
+      <div class="scroll">
       <p class="lead">Bağlantı bilgileri şifreli saklanır ve kaydedildikten sonra bir daha gösterilmez.</p>
       <div class="sgrid">
 
@@ -453,10 +459,12 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         </div>
       </div>
       </div>
+      </div>
     </section>
 
     <section id="tab-hesap" hidden>
       <div class="page-head"><div><h2>Hesabım</h2></div></div>
+      <div class="scroll">
       <p class="lead">Buradaki ayarlar yalnızca seni etkiler.</p>
       <div class="sgrid">
 
@@ -513,6 +521,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       </div>
 
       <div class="only-mobile" style="margin-top:20px"><button class="btn alt" id="logout2" type="button">Çıkış yap</button></div>
+      </div>
     </section>
   </main>
 </div>
