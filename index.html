@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-XR7Q+xTayVEgFGLLFucAXaKwX/UTM4a1McngRtOfrlI=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-7pKr/n8szAeCjIPUmacrnoy4xok48RKFqfMGntSBbm8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -664,6 +664,31 @@ function toast(msg, isErr) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 5000);
 }
 
+// Ekranda görünen hata metni. Sunucumuzun ve bu sayfanın hataları (new Error) zaten Türkçedir ve aynen geçer;
+// tarayıcının, giriş servisinin ve veritabanının İngilizce hataları Türkçe karşılığıyla değişir.
+const ERR_CODES = {
+  invalid_credentials: "Kullanıcı adı, e-posta ya da parola hatalı.",
+  email_not_confirmed: "E-posta adresin henüz doğrulanmamış. Gelen kutundaki bağlantıya bas.",
+  user_banned: "Bu hesap kapatılmış.",
+  session_not_found: "Oturumun sona ermiş. Çıkış yapıp yeniden gir.",
+  42501: "Bu işlem için yetkin yok.",
+  23505: "Bu kayıt zaten var.",
+  23514: "Yazılan metin çok uzun ya da geçersiz.",
+  PGRST301: "Oturumun sona ermiş. Çıkış yapıp yeniden gir.",
+};
+function errText(e) {
+  const m = String(e?.message ?? ""), code = e?.code;
+  if (e instanceof Error && e.name === "Error" && !code) return m;
+  console.warn(e);
+  if (ERR_CODES[code]) return ERR_CODES[code];
+  if (/invalid login credentials/i.test(m)) return ERR_CODES.invalid_credentials;
+  if (/email not confirmed/i.test(m)) return ERR_CODES.email_not_confirmed;
+  if (/rate limit|too many/i.test(m) || e?.status === 429) return "Çok fazla deneme yapıldı, biraz sonra tekrar dene.";
+  if (/jwt|session/i.test(m)) return ERR_CODES.session_not_found;
+  if (!navigator.onLine || /failed to fetch|load failed|networkerror|network (request|connection)|connection was lost/i.test(m)) return "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.";
+  return "Beklenmeyen bir hata oluştu, tekrar dene.";
+}
+
 async function api(action, extra = {}) {
   const { data: { session } } = await sb.auth.getSession();
   const r = await fetch(`${SUPABASE_URL}/functions/v1/account`, {
@@ -749,7 +774,7 @@ async function refresh() {
   showTab();
   // Sorular durumu ve ürünleri beklemez; binlerce ürün ancak sorular ekrana geldikten sonra çekilir
   const questions = loadQuestions(true);
-  try { state.st = await api("status"); } catch (e) { if (!stale()) toast(e.message, true); }
+  try { state.st = await api("status"); } catch (e) { if (!stale()) toast(errText(e), true); }
   if (stale()) return;
   saveStatus();
   const waiting = !!state.st && state.st.approved === false;
@@ -892,7 +917,7 @@ $("#store-list").onclick = async (ev) => {
       await api("delete_store", { store_id: t.dataset.sdel });
       if (String(editingStore) === t.dataset.sdel) closeStoreForm();
       toast("Mağaza silindi."); await refresh();
-    } catch (e) { toast(e.message, true); t.disabled = false; }
+    } catch (e) { toast(errText(e), true); t.disabled = false; }
   }
 };
 
@@ -926,7 +951,7 @@ async function loadQuestions(quiet = false) {
     state.qsReady = true;
   } catch (e) {
     if (uid !== state.uid) return;
-    toast(e.message, true);
+    toast(errText(e), true);
     if (!state.qsReady) $("#qlist").innerHTML = `<div class="empty"><h3>Sorular alınamadı</h3><p style="margin-bottom:0">Bağlantını kontrol edip uygulamayı yeniden aç.</p></div>`;
     return;
   }
@@ -1082,7 +1107,7 @@ async function sendAsk(id) {
   try {
     const r = await api("ask", { id: Number(id), text: q, history: a.turns.slice(-6).map((t) => ({ q: t.q, a: t.draft ? `${t.a}\n\nMüşteriye önerdiğim cevap: ${t.draft}` : t.a })) });
     a.turns.push({ q, a: r.answer, draft: r.draft });
-  } catch (e) { a.err = e.message; a.text ||= q; }
+  } catch (e) { a.err = errText(e); a.text ||= q; }
   a.busy = ""; renderAsk(id);
 }
 $("#qlist").onkeydown = (ev) => {
@@ -1146,9 +1171,9 @@ $("#qlist").onclick = async (ev) => {
       const a = await api("retry", { id: Number(t.dataset.retry) });
       if (a.already_answered) { toast(ALREADY); await loadQuestions(); return; }
       try { const r = await api("check_now"); toast(r.processed ? "Soru yeniden işlendi." : "Soru yeniden kontrol edildi."); }
-      catch (e) { toast(`Soru kuyruğa alındı (${e.message}). Sonraki kontrolde işlenecek.`, true); }
+      catch (e) { toast(`Soru kuyruğa alındı (${errText(e).replace(/\.$/, "")}). Sonraki kontrolde işlenecek.`, true); }
       state.st = await api("status"); renderStatus(); await loadQuestions();
-    } catch (e) { toast(e.message, true); await loadQuestions(); t.disabled = false; t.textContent = "Yeniden dene"; }
+    } catch (e) { toast(errText(e), true); await loadQuestions(); t.disabled = false; t.textContent = "Yeniden dene"; }
     return;
   }
   const id = t.dataset.send; if (!id) return;
@@ -1160,7 +1185,7 @@ $("#qlist").onclick = async (ev) => {
     const r = await api("approve", { id: Number(id), text: ta.value });
     delete state.edits[id];
     toast(r.already_answered ? ALREADY : "Cevap gönderildi."); await loadQuestions();
-  } catch (e) { msg.textContent = e.message; msg.hidden = false; t.disabled = false; t.textContent = label; }
+  } catch (e) { msg.textContent = errText(e); msg.hidden = false; t.disabled = false; t.textContent = label; }
 };
 
 $("#check-now").onclick = async (ev) => {
@@ -1169,7 +1194,7 @@ $("#check-now").onclick = async (ev) => {
     const r = await api("check_now");
     toast(r.processed ? `${r.processed} yeni soru işlendi.` : "Yeni soru yok.");
     state.st = await api("status"); renderStatus(); await loadQuestions();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false; b.textContent = "Şimdi kontrol et";
 };
 
@@ -1178,7 +1203,7 @@ async function loadProducts() {
   const all = [];
   for (let from = 0; ; from += 500) {
     const { data, error } = await sb.from("products").select("product_main_id,info,hb_codes,barcodes,ty_url").order("product_main_id").range(from, from + 499);
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     all.push(...data);
     if (data.length < 500) break;
   }
@@ -1215,7 +1240,7 @@ async function linkListing(btn) {
     p.hb_codes = hb_codes;
     toast(`${u.hb_sku} bağlandı: ${productName(p)}`);
     renderProducts(); renderUnlinked(); renderQuestions();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   btn.disabled = false;
 }
 async function copySku(sku) {
@@ -1307,7 +1332,7 @@ $("#plist").onclick = async (ev) => {
       return;
     }
     const { error } = await sb.from("products").delete().eq("product_main_id", t.dataset.del);
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     toast("Ürün silindi."); await loadProducts(); renderQuestions();
   }
 };
@@ -1337,7 +1362,7 @@ $("#psave").onclick = async (ev) => {
     toast(had ? "Ürün güncellendi." : "Ürün eklendi.");
     closeForm();
     await loadProducts(); renderQuestions();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 
@@ -1373,7 +1398,7 @@ $("#pimport").onclick = async (ev) => {
         cursor = r.next;
       }
     }
-    catch (e) { errs.push(`${storeName(s)}: ${e.message}`); }
+    catch (e) { errs.push(`${storeName(s)}: ${errText(e)}`); }
   }
   btn.disabled = false; btn.textContent = "Mağazalardan ürünleri çek";
   await Promise.all([loadProducts(), loadUnlinked()]); renderQuestions();
@@ -1395,12 +1420,16 @@ $("#csv").onchange = async (ev) => {
       .filter((o) => o.product_main_id && o.info)
       .map((o) => ({ user_id: state.st?.owner_id ?? session.user.id, product_main_id: o.product_main_id, info: o.info, ...(h.includes("hb_codes") ? { hb_codes: parseCodes(o.hb_codes) } : {}) }));
     if (!recs.length) throw new Error("Geçerli satır bulunamadı");
+    // Aynı kod iki kez gelirse veritabanı o parçanın tamamını reddeder: yüklemeden önce söylenir
+    const seen = new Set(), dup = new Set();
+    for (const { product_main_id: k } of recs) (seen.has(k) ? dup : seen).add(k);
+    if (dup.size) throw new Error(`Dosyada aynı ürün kodu birden çok kez var: ${[...dup].slice(0, 5).join(", ")}${dup.size > 5 ? ` ve ${dup.size - 5} kod daha` : ""}. Tekrarları silip yeniden yükle; hiçbir ürün yüklenmedi.`);
     for (let i = 0; i < recs.length; i += 200) {
       const { error } = await sb.from("products").upsert(recs.slice(i, i + 200), { onConflict: "user_id,product_main_id" });
       if (error) throw error;
     }
     toast(`${recs.length} ürün yüklendi.`); await loadProducts();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   ev.target.value = "";
 };
 
@@ -1410,7 +1439,7 @@ async function loadExamples() {
   const all = [];
   for (let from = 0; ; from += 500) {
     const { data, error } = await sb.from("examples").select("id,question,answer,store_ids").order("created_at", { ascending: false }).order("id").range(from, from + 499);
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     all.push(...data);
     if (data.length < 500) break;
   }
@@ -1458,7 +1487,7 @@ $("#esave").onclick = async (ev) => {
     if (error) throw error;
     toast(editingEx ? "Örnek güncellendi." : "Örnek eklendi.");
     closeEx(); await loadExamples();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 $("#elist").onclick = async (ev) => {
@@ -1475,7 +1504,7 @@ $("#elist").onclick = async (ev) => {
       return;
     }
     const { error } = await sb.from("examples").delete().eq("id", Number(t.dataset.edel));
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     toast("Örnek silindi."); await loadExamples();
   }
 };
@@ -1498,7 +1527,7 @@ $("#save-cred").onclick = async (ev) => {
     closeStoreForm();
     toast(isNew ? "Mağaza doğrulandı ve eklendi." : "Mağaza bağlantısı doğrulandı ve güncellendi."); await refresh();
     b.textContent = "Bağlantıyı kaydet";
-  } catch (e) { toast(e.message, true); b.textContent = label; }
+  } catch (e) { toast(errText(e), true); b.textContent = label; }
   b.disabled = false;
 };
 $("#save-claude").onclick = async (ev) => {
@@ -1506,20 +1535,20 @@ $("#save-claude").onclick = async (ev) => {
   try {
     await api("save_anthropic_key", { api_key: $("#claudekey").value });
     $("#claudekey").value = ""; toast("Anthropic anahtarı doğrulandı ve kaydedildi."); await refresh();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false; b.textContent = "Anahtarı kaydet";
 };
 $("#interval").onchange = (e) => {
   const v = Number(e.target.value);
   api("set_interval", { value: v })
     .then(() => { state.st.check_interval_min = v; renderStatus(); toast("Kontrol sıklığı kaydedildi."); })
-    .catch((x) => { toast(x.message, true); renderStatus(); });
+    .catch((x) => { toast(errText(x), true); renderStatus(); });
 };
 $("#remind").onchange = (e) => {
   const v = Number(e.target.value);
   api("set_remind_interval", { value: v })
     .then(() => { state.st.remind_interval_min = v; saveStatus(); renderStatus(); toast(v ? "Hatırlatma sıklığı kaydedildi." : "Hatırlatma kapatıldı."); })
-    .catch((x) => { toast(x.message, true); renderStatus(); });
+    .catch((x) => { toast(errText(x), true); renderStatus(); });
 };
 const KIND_NAMES = { kesin: "Kesin cevaplar", cikarim: "Çıkarım cevapları", siparis: "Sipariş ve şikâyet cevapları" };
 $("#auto-kinds").onchange = async (e) => {
@@ -1531,7 +1560,7 @@ $("#auto-kinds").onchange = async (e) => {
     await api("set_auto_kinds", { value });
     state.st.auto_kinds = value; saveStatus();
     toast(`${KIND_NAMES[kind]} ${on ? "artık otomatik gönderilecek." : "artık onayını bekleyecek."}`);
-  } catch (x) { toast(x.message, true); }
+  } catch (x) { toast(errText(x), true); }
   inputs.forEach((i) => { i.disabled = false; });
   renderStatus();
 };
@@ -1545,7 +1574,7 @@ async function loadUsers() {
       <div><span class="sn">${esc(u.username)}</span><span class="sm-line">${u.last_sign_in_at ? `Son giriş: ${fmtDate(u.last_sign_in_at)}` : "Henüz giriş yapmadı"}</span><label class="uperm"><input type="checkbox" data-uprod="${esc(u.id)}"${u.can_edit_products ? " checked" : ""}>Ürünleri düzenleyebilsin</label></div>
       <span class="acts"><button class="btn alt sm" type="button" data-ureset="${esc(u.id)}">Parolayı yenile</button><button class="btn alt sm" type="button" data-udel="${esc(u.id)}">Sil</button></span>
     </div>`).join("")}</div>` : `<p class="note" style="margin-top:0">Henüz kullanıcı eklenmedi.</p>`;
-  } catch (e) { box.innerHTML = `<p class="note err" style="margin-top:0">Kullanıcılar alınamadı: ${esc(e.message)}</p>`; }
+  } catch (e) { box.innerHTML = `<p class="note err" style="margin-top:0">Kullanıcılar alınamadı: ${esc(errText(e))}</p>`; }
 }
 function closeNewUser() { $("#user-new").hidden = true; $("#un-name").textContent = ""; $("#un-pass").textContent = ""; }
 function showNewUser(r) { $("#un-name").textContent = r.username; $("#un-pass").textContent = r.password; $("#user-new").hidden = false; $("#user-new").scrollIntoView({ block: "nearest" }); }
@@ -1556,7 +1585,7 @@ $("#user-form").onsubmit = async (ev) => {
   try {
     const r = await api("add_user", { username: $("#user-name").value });
     $("#user-name").value = ""; showNewUser(r); await loadUsers();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false; b.textContent = "Kullanıcı ekle";
 };
 $("#un-copy").onclick = async () => {
@@ -1568,7 +1597,7 @@ $("#user-list").onchange = async (ev) => {
   const t = ev.target; if (!t.dataset.uprod) return;
   t.disabled = true;
   try { await api("set_user_product_edit", { user_id: t.dataset.uprod, value: t.checked }); toast(t.checked ? "Ürün düzenleme izni açıldı." : "Ürün düzenleme izni kapatıldı."); }
-  catch (e) { t.checked = !t.checked; toast(e.message, true); }
+  catch (e) { t.checked = !t.checked; toast(errText(e), true); }
   t.disabled = false;
 };
 $("#user-list").onclick = async (ev) => {
@@ -1584,7 +1613,7 @@ $("#user-list").onclick = async (ev) => {
     if (ureset) showNewUser(await api("reset_user_password", { user_id: ureset }));
     else { await api("delete_user", { user_id: udel }); closeNewUser(); toast("Kullanıcı silindi."); }
   }
-  catch (e) { toast(e.message, true); }
+  catch (e) { toast(errText(e), true); }
   await loadUsers();
 };
 
@@ -1632,7 +1661,7 @@ $("#push-toggle").onclick = async (ev) => {
     if (pushOn) { await disablePush(); toast("Bu cihazda bildirimler kapatıldı."); }
     else if (await enablePush()) toast("Bildirimler açıldı. Birazdan bir deneme bildirimi gelecek.");
     else toast("Bildirimler açıldı ama deneme bildirimi gönderilemedi.", true);
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   await renderPush(); b.disabled = false;
 };
 if (canPush) navigator.serviceWorker.addEventListener("message", (e) => {
@@ -1676,7 +1705,7 @@ $("#mfa-start").onclick = async (ev) => {
     mfaPending = data.id;
     $("#mfa-qr").src = data.totp.qr_code; $("#mfa-secret").textContent = data.totp.secret; $("#mfa-new").value = "";
     await renderMfa(); $("#mfa-new").focus();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 $("#mfa-cancel").onclick = async () => {
@@ -1690,7 +1719,7 @@ $("#mfa-confirm").onclick = async (ev) => {
     if (error) throw new Error("Kod doğrulanamadı. Uygulamadaki güncel kodu gir.");
     mfaPending = null; $("#mfa-qr").removeAttribute("src"); $("#mfa-secret").textContent = "";
     toast("İki adımlı doğrulama açıldı."); await renderMfa();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 $("#mfa-disable").onclick = async (ev) => {
@@ -1704,7 +1733,7 @@ $("#mfa-disable").onclick = async (ev) => {
     const { data } = await sb.auth.mfa.listFactors();
     for (const f of (data && data.totp) || []) { const { error } = await sb.auth.mfa.unenroll({ factorId: f.id }); if (error) throw error; }
     toast("İki adımlı doğrulama kapatıldı."); await renderMfa();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
 };
 $("#mfa-form").onsubmit = async (ev) => {
   ev.preventDefault();
@@ -1723,7 +1752,7 @@ $("#mfa-form").onsubmit = async (ev) => {
 $("#auth-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email: loginEmail($("#email").value), password: $("#pass").value });
-  if (error) $("#auth-msg").textContent = error.message;
+  if (error) $("#auth-msg").textContent = errText(error);
 };
 $("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logout4").onclick = async () => {
   // Çıkış yapılan cihaza soru bildirimi gitmesin; takılırsa çıkışı bekletmesin
@@ -1733,12 +1762,12 @@ $("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logou
 $("#recheck").onclick = refresh;
 
 // ---------- Parola ----------
-function pwErr(m) {
+function pwErr(e) {
+  const m = e.message;
   if (/different from the old/i.test(m)) return "Yeni parola eskisiyle aynı olamaz.";
   if (/at least|weak|short|characters/i.test(m)) return "Parola çok zayıf, daha uzun bir parola seç.";
   if (/aal2|reauthenticat/i.test(m)) return "Önce iki adımlı doğrulama kodunu gir, sonra tekrar dene.";
-  if (/rate limit|too many/i.test(m)) return "Çok fazla deneme yapıldı, biraz sonra tekrar dene.";
-  return m;
+  return errText(e);
 }
 function checkPw(p1, p2) {
   if (p1.length < 8) return "Parola en az 8 karakter olmalı.";
@@ -1750,14 +1779,14 @@ $("#forgot").onclick = async () => {
   if (!email) { msg.textContent = "Önce kullanıcı adını ya da e-posta adresini yaz, sonra Şifremi unuttum'a bas."; $("#email").focus(); return; }
   if (!email.includes("@")) { msg.textContent = "Kullanıcı adıyla giriyorsan parolanı yöneticin yenileyebilir."; return; }
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-  msg.textContent = error ? pwErr(error.message) : "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.";
+  msg.textContent = error ? pwErr(error) : "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.";
 };
 $("#recover-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const msg = $("#recover-msg"), bad = checkPw($("#newpass").value, $("#newpass2").value);
   msg.textContent = bad; if (bad) return;
   const { error } = await sb.auth.updateUser({ password: $("#newpass").value });
-  if (error) { msg.textContent = pwErr(error.message); return; }
+  if (error) { msg.textContent = pwErr(error); return; }
   recovering = false; $("#newpass").value = ""; $("#newpass2").value = "";
   toast("Parolan güncellendi."); await refresh();
 };
@@ -1767,7 +1796,7 @@ $("#pw-save").onclick = async (ev) => {
   const b = ev.currentTarget; b.disabled = true;
   const { error } = await sb.auth.updateUser({ password: $("#pw1").value });
   b.disabled = false;
-  if (error) { toast(pwErr(error.message), true); return; }
+  if (error) { toast(pwErr(error), true); return; }
   $("#pw1").value = ""; $("#pw2").value = ""; toast("Parolan değiştirildi.");
 };
 if (linkError) $("#auth-msg").textContent = linkError;
