@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-K+fudmXY60Zwd4kOqhUjslJ2OvOIxzju3qDFRKFLdIc=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-XR7Q+xTayVEgFGLLFucAXaKwX/UTM4a1McngRtOfrlI=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -514,10 +514,13 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 
       <div class="card">
         <div class="s-info">
-        <h3>Gönderim</h3>
+        <h3>Otomatik gönderim</h3>
+        <p class="hint">Açtığın türdeki yeni cevaplar onayın olmadan müşteriye gider. Kapalı türler Sorular ekranında onayını bekler. Bilgi bulunamayan sorular her zaman sana kalır.</p>
         </div>
-        <div class="s-body">
-        <label class="switch"><input type="checkbox" id="auto" role="switch"><span>Uygun cevapları onay beklemeden gönder<small>Kapalıyken her cevap senin onayını bekler. Açıkken kontrolden geçen cevaplar doğrudan müşteriye gider.</small></span></label>
+        <div class="s-body" id="auto-kinds">
+        <label class="switch"><input type="checkbox" data-kind="kesin" role="switch"><span>Kesin cevaplar<small>Cevap ürün bilgisinde, ölçü hesabında ya da örneklerinde var.</small></span></label>
+        <label class="switch"><input type="checkbox" data-kind="cikarim" role="switch"><span>Çıkarım cevapları<small>Yapay zekâ mantık yürütür, hata payı en yüksek tür budur. Sorunun yalnızca bir kısmını cevaplamış da olabilir.</small></span></label>
+        <label class="switch"><input type="checkbox" data-kind="siparis" role="switch"><span>Sipariş ve şikâyet cevapları<small>Müşteriden sipariş numarasını ister.</small></span></label>
         </div>
       </div>
 
@@ -788,7 +791,7 @@ function renderStatus() {
   $("#ty-pill").className = "pill " + (conn.length ? "ok" : "warn");
   $("#ai-pill").textContent = st && st.has_anthropic_key ? "Kayıtlı" : "Eksik";
   $("#ai-pill").className = "pill " + (st && st.has_anthropic_key ? "ok" : "warn");
-  $("#auto").checked = !!(st && st.auto_send);
+  document.querySelectorAll("#auto-kinds input").forEach((i) => { i.checked = !!st?.auto_kinds?.includes(i.dataset.kind); });
   const iv = (st && st.check_interval_min) || 15;
   $("#interval").value = String(iv);
   $("#remind-row").hidden = st?.remind_interval_min == null; $("#remind").value = String(st?.remind_interval_min);
@@ -1518,9 +1521,20 @@ $("#remind").onchange = (e) => {
     .then(() => { state.st.remind_interval_min = v; saveStatus(); renderStatus(); toast(v ? "Hatırlatma sıklığı kaydedildi." : "Hatırlatma kapatıldı."); })
     .catch((x) => { toast(x.message, true); renderStatus(); });
 };
-$("#auto").onchange = (e) => api("set_auto_send", { value: e.target.checked })
-  .then(() => toast(e.target.checked ? "Otomatik gönderim açıldı." : "Otomatik gönderim kapatıldı."))
-  .catch((x) => { e.target.checked = !e.target.checked; toast(x.message, true); });
+const KIND_NAMES = { kesin: "Kesin cevaplar", cikarim: "Çıkarım cevapları", siparis: "Sipariş ve şikâyet cevapları" };
+$("#auto-kinds").onchange = async (e) => {
+  const inputs = [...document.querySelectorAll("#auto-kinds input")], { kind } = e.target.dataset, on = e.target.checked;
+  const value = inputs.filter((i) => i.checked).map((i) => i.dataset.kind);
+  // Seçimin tamamı kaydedilir: kayıt bitmeden ikinci değişiklik yapılamaz
+  inputs.forEach((i) => { i.disabled = true; });
+  try {
+    await api("set_auto_kinds", { value });
+    state.st.auto_kinds = value; saveStatus();
+    toast(`${KIND_NAMES[kind]} ${on ? "artık otomatik gönderilecek." : "artık onayını bekleyecek."}`);
+  } catch (x) { toast(x.message, true); }
+  inputs.forEach((i) => { i.disabled = false; });
+  renderStatus();
+};
 
 // ---------- Kullanıcılar ----------
 async function loadUsers() {
