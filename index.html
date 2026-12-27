@@ -146,8 +146,9 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 @media (max-width:900px){.sgrid .card{grid-template-columns:1fr;gap:14px;padding:20px}}
 
 /* sorular: konuşma akışı */
-.seg{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
-.seg button{border:0;background:transparent;padding:8px 10px 9px;font-size:13.5px;color:var(--mute);font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
+/* overflow-y açıkça kapalı: yalnızca overflow-x verilince tarayıcı dikey kaydırmayı da açar, iPhone'da sekmeler aşağı yukarı oynar */
+.seg{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;max-width:100%}
+.seg button{border:0;background:transparent;padding:8px 10px 9px;font-size:13.5px;color:var(--mute);font-weight:500;cursor:pointer;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--brand)}
 .seg .n{min-width:18px;padding:0 5px;border-radius:999px;background:var(--chip);color:var(--mute);font-size:11px;line-height:17px;text-align:center}
@@ -272,7 +273,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .prod .pname{-webkit-line-clamp:2}
   .prod .golink{justify-self:start;padding:6px 0 2px}
   .talk{padding:14px}
-  #store-filter{border-bottom:0}
+  #store-filter{border-bottom:0;touch-action:pan-x;overscroll-behavior:none}
   .page-head:has(#store-filter:not([hidden])){padding-bottom:0}
   .prow{grid-template-columns:1fr}.prow .i,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   .erow{grid-template-columns:1fr}.erow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
