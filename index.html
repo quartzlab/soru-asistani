@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-ukhgPbSsbyrMq3KNFcEIaFB4aGdLrLTBA4OZhZwDDPg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-n3EqXJtDkfujSZHQta/vwdx/TEkdP1dIQEm8HjvL4rg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#eef2f0">
+<meta name="theme-color" content="#f3f3f5">
 <script>
 // Tema, sayfa çizilmeden uygulanır ki açılışta yanlış renk görünmesin. Seçim bu cihazda saklanır.
 const darkQuery = matchMedia("(prefers-color-scheme:dark)");
@@ -15,7 +15,7 @@ try { theme = localStorage.getItem("theme") || "auto"; } catch {}
 function applyTheme() {
   const dark = theme === "dark" || (theme !== "light" && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1110" : "#eef2f0";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#111113" : "#f3f3f5";
 }
 applyTheme();
 darkQuery.addEventListener("change", applyTheme);
@@ -30,8 +30,8 @@ if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturest
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Manrope:wght@600..700&family=Source+Code+Pro:wght@400..500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef2f0;--panel:#fff;--sunk:#f4f7f6;--ink:#16201c;--mute:#5a6762;--faint:#8a9792;--line:#dce3e0;--chip:#e7edea;--accent:#0c6a57;--accent-ink:#fff;--soft:#dbeee8;--warn:#a35800;--warn-bg:#fcefdb;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#0c6a57;--ok-bg:#dbeee8;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1110;--panel:#141a18;--sunk:#1a2220;--ink:#e5ebe9;--mute:#97a69f;--faint:#6d7b75;--line:#24302c;--chip:#202a27;--accent:#55c9ab;--accent-ink:#05211a;--soft:#13302a;--warn:#f1b25c;--warn-bg:#33260e;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#55c9ab;--ok-bg:#13302a}
+:root{color-scheme:light;--bg:#f3f3f5;--panel:#fff;--sunk:#f8f8f9;--ink:#1f1f23;--mute:#5f6068;--faint:#8b8c94;--line:#e2e2e6;--chip:#ececef;--accent:#1f1f23;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#ececef;--warn:#7d5a00;--warn-bg:#fff3c9;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#13703c;--ok-bg:#def3e6;--plat:#fff;--plat-ink:#1f1f23;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111113;--panel:#1a1a1d;--sunk:#222226;--ink:#ececef;--mute:#a3a4ac;--faint:#777881;--line:#303035;--chip:#2a2a2f;--accent:#ececef;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#2a2a2f;--warn:#f2cf63;--warn-bg:#352c0c;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#63cf8f;--ok-bg:#15301f;--plat:#2a2a2f;--plat-ink:#ececef}
 *{box-sizing:border-box}
 /* telefonda uygulama gibi sabit ölçü: kaydırma serbest, parmakla yakınlaştırma kapalı */
 html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
@@ -47,7 +47,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mark{position:relative;display:inline-block;width:26px;height:22px;flex:none}
 .mark::before,.mark::after{content:"";position:absolute;border-radius:7px 7px 7px 2px}
 .mark::before{left:0;top:0;width:18px;height:14px;background:var(--faint)}
-.mark::after{right:0;bottom:0;width:18px;height:14px;background:var(--accent);border-radius:7px 7px 2px 7px;box-shadow:0 0 0 2px var(--panel)}
+.mark::after{right:0;bottom:0;width:18px;height:14px;background:var(--brand);border-radius:7px 7px 2px 7px;box-shadow:0 0 0 2px var(--panel)}
 
 /* giriş */
 .gate{min-height:100vh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
@@ -66,6 +66,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .nav a span:first-of-type{flex:1}
 .nav a:hover{background:var(--sunk);color:var(--ink)}
 .nav a[aria-current=page]{background:var(--soft);color:var(--accent)}
+.nav a[aria-current=page] svg,.nav a.parent-active svg{color:var(--brand)}
 .nav a.parent-active{background:var(--soft);color:var(--accent)}
 .navgroup{position:relative}
 .navgroup > a{padding-right:40px}
@@ -78,12 +79,11 @@ button,input,textarea,select{font:inherit;color:inherit}
 .subnav a svg{width:16px;height:16px}
 .crumb{display:inline-block;margin-bottom:4px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
 .crumb::after{content:" /";color:var(--faint)}
-.crumb:hover{color:var(--accent)}
+.crumb:hover{color:var(--accent);text-decoration:underline}
 .only-mobile-inline{display:none}
-.linkbtn{background:none;border:0;padding:0;margin-top:16px;color:var(--accent);font-weight:500;font-size:14px;cursor:pointer}
-.linkbtn:hover{text-decoration:underline}
+.linkbtn{background:none;border:0;padding:0;margin-top:16px;color:var(--accent);font-weight:500;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
-.badge{min-width:20px;padding:0 6px;border-radius:999px;background:var(--warn);color:var(--panel);font-size:11px;font-weight:600;text-align:center;line-height:18px}
+.badge{min-width:20px;padding:0 6px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:11px;font-weight:600;text-align:center;line-height:18px}
 .who{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;word-break:break-all}
 .who button{margin-top:10px}
 main{padding:40px 32px 80px;max-width:1040px;width:100%;margin:0 auto;min-width:0}
@@ -92,18 +92,17 @@ main{padding:40px 32px 80px;max-width:1040px;width:100%;margin:0 auto;min-width:
 .page-head p,.lead{color:var(--mute);margin-top:4px;max-width:66ch;font-size:13.5px}
 .page-head:has(+ .scroll > .lead){margin-bottom:0}
 .lead{margin-bottom:24px}
-#store-filter-row{flex-basis:100%;margin:0}
 .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
 /* ortak */
 label{display:block;font-weight:500;font-size:13px;margin:14px 0 6px}
 input[type=text],input[type=email],input[type=password],input[type=search],textarea,select{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--ink);transition:border-color .15s}
 input:hover,textarea:hover,select:hover{border-color:var(--faint)}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--soft)}
 input[readonly]{background:var(--sunk);color:var(--mute)}
 textarea{min-height:96px;resize:vertical;line-height:1.55}
 select{max-width:280px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 13px;border-radius:8px;font-size:13.5px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:500;cursor:pointer;text-decoration:none;transition:filter .15s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 13px;border-radius:8px;font-size:13.5px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);font-weight:500;cursor:pointer;text-decoration:none;transition:filter .15s,background .15s}
 .btn:hover{filter:brightness(1.08)}
 .btn.alt{background:transparent;color:var(--accent);border-color:var(--line)}
 .btn.alt:hover{border-color:var(--accent);filter:none}
@@ -144,14 +143,13 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .newuser{margin-top:16px;padding:14px;border-radius:10px;background:var(--soft);max-width:460px;overflow-wrap:anywhere}
 .newuser code{display:inline-block;margin-top:10px;padding:6px 10px;font-size:16px;background:var(--panel);color:var(--ink)}
 .store-form{margin-top:14px;padding-top:4px}
-.stag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--mute);margin-right:8px;font-weight:500}
 @media (max-width:900px){.sgrid .card{grid-template-columns:1fr;gap:14px;padding:20px}}
 
 /* sorular: konuşma akışı */
 .seg{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .seg button{border:0;background:transparent;padding:8px 10px 9px;font-size:13.5px;color:var(--mute);font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--brand)}
 .seg .n{min-width:18px;padding:0 5px;border-radius:999px;background:var(--chip);color:var(--mute);font-size:11px;line-height:17px;text-align:center}
 .seg button[aria-pressed=true] .n{background:var(--soft);color:var(--accent)}
 .conn{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
@@ -159,16 +157,29 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .conn.ok::before{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
 .conn.warn::before{background:var(--warn);box-shadow:0 0 0 4px var(--warn-bg)}
 
-.thread{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
-.prod{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--mute)}
-.prod .pname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prod time{flex:none;color:var(--faint)}
-.prod .golink{flex:none;margin:-8px auto -8px 0;padding:8px 0;color:var(--accent);font-weight:500;text-decoration:none;white-space:nowrap}
-.prod .golink:hover{text-decoration:underline}
-.qtext{font-size:15.5px;font-weight:500;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line;margin:6px 0 10px}
-.chat{display:flex;flex-direction:column;gap:6px;margin:10px 0 12px}
+#store-filter{flex-basis:100%;border-bottom:1px solid var(--line)}
+/* soru kartı: üstte mağaza ve süre, solda ürün, sağda konuşma ve cevap */
+.thread{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.qhead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:9px 18px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:13px}
+.plat{padding:0 8px;border:1px solid var(--line);border-radius:5px;background:var(--plat);color:var(--plat-ink);font-size:12px;font-weight:600;line-height:20px}
+.qhead .sn{min-width:0;font-weight:500;overflow-wrap:anywhere}
+.qhead .left{margin-left:auto;color:var(--mute);font-weight:500}
+.qhead .left.soon{color:var(--bad)}
+.qbody{display:grid;grid-template-columns:168px minmax(0,1fr)}
+.prod{padding:16px 18px;border-right:1px solid var(--line);font-size:13px;min-width:0}
+.pimg{display:grid;grid-template:100%/100%;place-items:center;width:104px;height:104px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--faint);overflow:hidden}
+.pimg svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linejoin:round}
+.pimg img{width:100%;height:100%;object-fit:contain;background:#fff}
+.prod .pname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.prod .pcode{color:var(--mute);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.prod .golink{display:inline-block;padding:8px 0;color:var(--accent);font-weight:500;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.prod .golink:hover{text-decoration-color:currentColor}
+.talk{padding:16px 18px;min-width:0}
+.chat{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
 .chat p{max-width:85%;padding:8px 12px;border-radius:12px;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
 .chat .them{align-self:flex-start;background:var(--sunk);border:1px solid var(--line);border-bottom-left-radius:3px}
+.chat .now{font-size:15.5px;font-weight:500;line-height:1.45}
+.chat .now time{font-weight:400}
 .chat .us{align-self:flex-end;background:var(--soft);border-bottom-right-radius:3px}
 .chat time{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
 .chat summary{padding:8px 0;color:var(--accent);font-size:13px;font-weight:500;cursor:pointer}
@@ -178,10 +189,11 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .ask{margin-top:12px;padding:14px;border-radius:10px;background:var(--sunk);border:1px solid var(--line)}
 .ask .aq{font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
 .ask .aa{margin:6px 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}
-.ask .adraft{margin:0 0 14px;padding-left:12px;border-left:2px solid var(--accent)}
+.ask .adraft{margin:0 0 14px;padding-left:12px;border-left:2px solid var(--faint)}
 .ask .adraft p{color:var(--mute);overflow-wrap:anywhere;white-space:pre-wrap;margin-bottom:8px}
 .ask .ahint{color:var(--mute);font-size:13px;margin-bottom:10px}
 .thread .ask textarea{min-height:44px}
+.count{margin-right:auto;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
 .rfoot{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
 
 /* ürünler ve örnekler */
@@ -196,7 +208,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prow:hover{background:var(--sunk)}
 .prow code{justify-self:start;margin-top:2px}
 .prow .pname{justify-self:start;max-width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.prow .pname:hover,.prow .pname[aria-expanded=true]{color:var(--accent)}
+.prow .pname:hover,.prow .pname[aria-expanded=true]{text-decoration:underline;text-underline-offset:3px}
 .prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
 #pfilters{border-bottom:1px solid var(--line);margin-bottom:12px}
 .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px;color:var(--mute);font-size:13px}
@@ -206,7 +218,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .erow:first-child{border-top:0}
 .erow .eq{font-weight:500;overflow-wrap:anywhere}
 .erow .eq::before{content:"Soru  ";color:var(--faint);font-weight:400;font-size:13px}
-.erow .ea{grid-column:1;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;padding-left:12px;border-left:2px solid var(--accent)}
+.erow .ea{grid-column:1;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;padding-left:12px;border-left:2px solid var(--faint)}
 .erow .acts{grid-column:2;grid-row:1 / span 2;align-items:flex-start}
 #psearch{margin-bottom:12px}
 .qr{display:block;width:180px;height:180px;background:#fff;padding:10px;border-radius:12px;margin:10px 0}
@@ -219,7 +231,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 .switch{display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer;font-weight:500;font-size:14px}
 .switch input{appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
-.switch input:checked{background:var(--accent)}
+.switch input:checked{background:var(--brand)}
 .switch input:checked::after{transform:translateX(18px)}
 .switch span{display:block}
 .switch small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}
@@ -253,9 +265,15 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .page-head,.page-head:has(+ .scroll > .lead){flex:none;align-items:center;gap:10px 16px;margin:0;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
   .lead{margin:0 0 16px}
   .page-head h2{font-size:20px}
-  .thread{padding:14px}
-  .prod:has(.golink){flex-wrap:wrap;row-gap:4px}
-  .prod:has(.golink) .pname{flex-basis:100%}
+  .qhead{padding:8px 14px}
+  .qbody{grid-template-columns:1fr}
+  .prod{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-content:start;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}
+  .pimg{width:64px;height:64px;margin:0;grid-row:1 / span 3}
+  .prod .pname{-webkit-line-clamp:2}
+  .prod .golink{justify-self:start;padding:6px 0 2px}
+  .talk{padding:14px}
+  #store-filter{border-bottom:0}
+  .page-head:has(#store-filter:not([hidden])){padding-bottom:0}
   .prow{grid-template-columns:1fr}.prow .i,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   .erow{grid-template-columns:1fr}.erow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
@@ -333,7 +351,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="page-head">
         <div><h2>Sorular</h2><p id="qcount"></p></div>
         <div class="head-actions"><span class="conn" id="conn-pill" hidden></span><button class="btn alt" id="check-now" type="button">Şimdi kontrol et</button></div>
-        <div class="row" id="store-filter-row" hidden><label for="store-filter" class="sr">Mağaza</label><select id="store-filter" style="max-width:260px"></select></div>
+        <div class="seg" id="store-filter" role="group" aria-label="Mağaza filtresi" hidden></div>
       </div>
       <div class="scroll">
       <div class="banner" id="err-banner" hidden></div>
@@ -666,15 +684,23 @@ function renderStatus() {
   renderStoreFilter();
 }
 
+// Pazaryeri panellerindeki gibi sekmeler; sayılar cevap bekleyen sorulardır
 function renderStoreFilter() {
-  const list = stores().filter((s) => s.id != null), row = $("#store-filter-row");
-  row.hidden = list.length < 2;
-  if (row.hidden) { state.store = "all"; return; }
+  const list = stores().filter((s) => s.id != null), box = $("#store-filter");
+  box.hidden = list.length < 2;
+  if (box.hidden) { state.store = "all"; return; }
   if (state.store !== "all" && !list.some((s) => String(s.id) === state.store)) state.store = "all";
-  $("#store-filter").innerHTML = `<option value="all">Tüm mağazalar</option>` +
-    list.map((s) => `<option value="${esc(s.id)}"${String(s.id) === state.store ? " selected" : ""}>${esc(storeName(s))}</option>`).join("");
+  const count = (id) => state.qs.filter((q) => String(q.store_id) === id).length;
+  const tab = (id, label, n) => `<button type="button" data-store="${esc(id)}" aria-pressed="${state.store === id}">${esc(label)}<span class="n">${n}</span></button>`;
+  const x = box.scrollLeft, focused = box.contains(document.activeElement);
+  box.innerHTML = tab("all", "Tümü", state.qs.length) + list.map((s) => tab(String(s.id), storeName(s), count(String(s.id)))).join("");
+  box.scrollLeft = x;
+  if (focused) box.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 }
-$("#store-filter").onchange = (e) => { state.store = e.target.value; renderQuestions(); };
+$("#store-filter").onclick = (e) => {
+  const b = e.target.closest("[data-store]"); if (!b) return;
+  state.store = b.dataset.store; renderQuestions();
+};
 
 // ---------- Mağazalar (Ayarlar) ----------
 let editingStore; // undefined: form kapalı, null: yeni mağaza, diğer: düzenlenen mağazanın id'si
@@ -771,7 +797,21 @@ async function loadQuestions() {
 
 function fmtDate(s) { return s ? new Date(s).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
 
+// Cevap için kalan süre; Trendyol son tarih göndermediği için yalnızca Hepsiburada sorularında görünür
+const SOON_MS = 3 * 3600_000;
+function timeLeft(at) {
+  const ms = new Date(at) - Date.now(), min = Math.max(1, Math.floor(ms / 60_000)), h = Math.floor(min / 60), d = Math.floor(h / 24);
+  return { soon: ms < SOON_MS, text: ms <= 0 ? "Süre doldu" : `Kalan süre: ${d ? `${d} gün ${h % 24} sa` : h ? `${h} sa ${min % 60} dk` : `${min} dk`}` };
+}
+function paintLeft() {
+  document.querySelectorAll("#qlist [data-left]").forEach((el) => {
+    const l = timeLeft(el.dataset.left); el.textContent = l.text; el.classList.toggle("soon", l.soon);
+  });
+}
+setInterval(paintLeft, 60_000);
+
 function renderQuestions() {
+  renderStoreFilter();
   const qs = state.store === "all" ? state.qs : state.qs.filter((q) => String(q.store_id) === state.store);
   const nb = $("#nav-badge"); nb.textContent = state.qs.length; nb.hidden = !state.qs.length;
   $("#qcount").textContent = qs.length ? `${qs.length} soru cevap bekliyor` : "";
@@ -786,7 +826,11 @@ function renderQuestions() {
     return;
   }
   box.innerHTML = qs.map(questionCard).join("");
+  paintLeft();
 }
+// Görsel açılmazsa yerinde kutu simgesi kalır (error olayı yukarı çıkmaz, yakalama aşamasında dinlenir)
+$("#qlist").addEventListener("error", (e) => { if (e.target.matches?.(".pimg img")) e.target.parentElement.innerHTML = BOX_ICON; }, true);
+const BOX_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>`;
 
 // Asistanın yanıtlayamadığı soru için açıklama ve düğmeler
 function skipHelp(q) {
@@ -820,20 +864,23 @@ function kindNote(q) {
   return `<div class="kind"><span class="pill pending_review">Çıkarım, kontrol et</span>${q.ai_note ? `<p class="note">${esc(q.ai_note)}</p>` : ""}</div>`;
 }
 
-// Aynı müşterinin bu ürünle ilgili önceki mesajları ve verilen cevaplar; yoksa kart sade kalır
+// Konuşma: aynı müşterinin bu ürünle ilgili önceki mesajları, verilen cevaplar ve en altta cevap bekleyen soru
 const CHAT_SHOWN = 4;
-function chatHistory(q) {
-  const list = Array.isArray(q.thread) ? q.thread : []; if (!list.length) return "";
+function chat(q) {
+  const list = Array.isArray(q.thread) ? q.thread : [];
   const bubble = (m) => `<p class="${m.from === "seller" ? "us" : "them"}"><span class="sr">${m.from === "seller" ? "Mağaza" : "Müşteri"}: </span>${esc(m.text)}${m.at ? `<time>${fmtDate(m.at)}</time>` : ""}</p>`;
   const older = list.slice(0, -CHAT_SHOWN), recent = list.slice(-CHAT_SHOWN);
-  return `<div class="chat" role="group" aria-label="Müşteriyle önceki konuşma">${older.length ? `<details><summary>Önceki ${older.length} mesaj</summary><div class="older">${older.map(bubble).join("")}</div></details>` : ""}${recent.map(bubble).join("")}</div>`;
+  return `<div class="chat" role="group" aria-label="Müşteriyle konuşma">${older.length ? `<details><summary>Önceki ${older.length} mesaj</summary><div class="older">${older.map(bubble).join("")}</div></details>` : ""}${recent.map(bubble).join("")}<p class="them now"><span class="sr">Cevap bekleyen soru: </span>${esc(q.question_text)}<time>${fmtDate(q.asked_at || q.created_at)}</time></p></div>`;
 }
 
+const MAX_ANSWER = 2000;
 function questionCard(q) {
-  const ss = stores().filter((s) => s.id != null), sto = ss.length > 1 ? ss.find((s) => String(s.id) === String(q.store_id)) : null;
-  const tag = sto ? `<span class="stag">${esc(storeName(sto))}</span>` : "";
-  const due = q.expire_at ? `<p class="note" style="color:var(--warn)">Son cevap: ${fmtDate(q.expire_at)}</p>` : "";
+  const all = stores(), sto = all.find((s) => String(s.id) === String(q.store_id)) ?? (all.length === 1 ? all[0] : null);
+  const plat = sto ? `<span class="plat">${PLAT[platOf(sto)]}</span>` : "";
+  const name = sto && all.length > 1 ? `<span class="sn">${esc(storeName(sto))}</span>` : "";
+  const left = q.expire_at ? `<span class="left" data-left="${esc(q.expire_at)}" title="Son cevap: ${fmtDate(q.expire_at)}"></span>` : "";
   const url = productUrl(q), go = url ? `<a class="golink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ürüne git ↗</a>` : "";
+  const img = q.image_url ? `<img src="${esc(q.image_url)}" alt="" loading="lazy" decoding="async">` : BOX_ICON;
   let reply;
   if (q.status === "new") reply = `<p class="note" style="margin:0">Cevap hazırlanıyor.</p>`;
   else {
@@ -842,13 +889,15 @@ function questionCard(q) {
     // Ücretli olduğu için yalnızca yöneticiye açık; asıl engel sunucuda
     const ask = state.admin ? `<button class="btn alt sm" type="button" data-ask="${q.id}" aria-expanded="${!!state.asks[q.id]?.open}">AI'ye sor</button>` : "";
     const err = q.error ? `<p class="note${q.status === "skipped" ? "" : " err"}">${esc(q.error)}</p>` : "";
-    reply = `${err}${draft ? kindNote(q) : ""}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="2000" placeholder="Müşteriye gidecek cevabı yaz">${esc(v)}</textarea>
-    <div class="rfoot">${help.buttons}${ask}<button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Müşteriye gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
+    reply = `${err}${draft ? kindNote(q) : ""}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="${MAX_ANSWER}" placeholder="Müşteriye gidecek cevabı yaz">${esc(v)}</textarea>
+    <div class="rfoot"><span class="count" data-c="${q.id}">${v.length} / ${MAX_ANSWER}</span>${help.buttons}${ask}<button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Müşteriye gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
   }
   return `<article class="thread">
-    <div class="prod"><span class="pname" title="${esc(q.product_name)}">${tag}${esc(q.product_name || "Ürün")}</span>${go}<time>${fmtDate(q.asked_at || q.created_at)}</time></div>
-    ${chatHistory(q)}<p class="qtext">${esc(q.question_text)}</p>
-    ${due}${reply}
+    <div class="qhead">${plat}${name}${left}</div>
+    <div class="qbody">
+      <div class="prod"><div class="pimg">${img}</div><p class="pname" title="${esc(q.product_name)}">${esc(q.product_name || "Ürün")}</p>${q.product_main_id ? `<p class="pcode">Kod: ${esc(q.product_main_id)}</p>` : ""}${go}</div>
+      <div class="talk">${chat(q)}${reply}</div>
+    </div>
   </article>`;
 }
 
@@ -886,7 +935,7 @@ $("#qlist").onkeydown = (ev) => {
 $("#qlist").oninput = (ev) => {
   const k = ev.target.dataset.k; if (k) { state.asks[k].text = ev.target.value; return; }
   const id = ev.target.dataset.d; if (!id) return;
-  state.edits[id] = ev.target.value; disarmSend(id);
+  state.edits[id] = ev.target.value; countAnswer(ev.target); disarmSend(id);
 };
 
 // AI'ye sor açılan kartta, AI için yazılan metin yanlışlıkla müşteriye gitmesin diye gönderim ikinci bir tıklamayla onaylanır
@@ -912,6 +961,7 @@ function confirmSend(b, msg) {
   return false;
 }
 
+const countAnswer = (ta) => { document.querySelector(`[data-c="${ta.dataset.d}"]`).textContent = `${ta.value.length} / ${MAX_ANSWER}`; };
 const ALREADY = "Bu soru mağaza panelinden zaten yanıtlanmış, listeden kaldırıldı.";
 $("#qlist").onclick = async (ev) => {
   const t = ev.target;
@@ -923,7 +973,7 @@ $("#qlist").onclick = async (ev) => {
   if (t.dataset.asksend) { sendAsk(t.dataset.asksend); return; }
   if (t.dataset.usedraft) {
     const id = t.dataset.usedraft, ta = document.querySelector(`[data-d="${id}"]`);
-    ta.value = state.edits[id] = state.asks[id].turns[t.dataset.i].draft; disarmSend(id); ta.focus();
+    ta.value = state.edits[id] = state.asks[id].turns[t.dataset.i].draft; countAnswer(ta); disarmSend(id); ta.focus();
     return;
   }
   if (t.dataset.addp) {
