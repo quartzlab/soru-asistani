@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-Vc8rrk1AaHNOA+uFiUQgY+oxPoQxAJRfM5BHKMu0j/s=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-vHlD9GrDjx5TIbfigQDDR3ILROU/M6FZ037anbquuoE=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -214,6 +214,9 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prow code{justify-self:start;margin-top:2px}
 .prow .pname{justify-self:start;max-width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .prow .pname:hover,.prow .pname[aria-expanded=true]{text-decoration:underline;text-underline-offset:3px}
+.prow .plinks{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;color:var(--mute);font-size:13px}
+.prow .plinks a{padding:8px 0;color:var(--accent);font-weight:500;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.prow .plinks a:hover{text-decoration-color:currentColor}
 .prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
 #pfilters{border-bottom:1px solid var(--line);margin-bottom:12px}
 #punlist{margin-top:12px}.urow{display:grid;grid-template-columns:1fr minmax(180px,280px) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -282,7 +285,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   #store-filter{border-bottom:0;touch-action:pan-x;overscroll-behavior:none}
   .page-head:has(#store-filter:not([hidden])){padding-bottom:0}
   .urow{grid-template-columns:1fr auto}.urow>span{grid-column:1/-1}
-  .prow{grid-template-columns:1fr}.prow .i,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
+  .prow{grid-template-columns:1fr}.prow .i,.prow .plinks,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   .erow{grid-template-columns:1fr}.erow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
@@ -1128,7 +1131,7 @@ $("#check-now").onclick = async (ev) => {
 async function loadProducts() {
   const all = [];
   for (let from = 0; ; from += 500) {
-    const { data, error } = await sb.from("products").select("product_main_id,info,hb_codes,barcodes").order("product_main_id").range(from, from + 499);
+    const { data, error } = await sb.from("products").select("product_main_id,info,hb_codes,barcodes,ty_url").order("product_main_id").range(from, from + 499);
     if (error) { toast(error.message, true); return; }
     all.push(...data);
     if (data.length < 500) break;
@@ -1195,6 +1198,18 @@ function productName(p) {
   return line.length > 120 ? line.slice(0, 120).trimEnd() + "…" : line;
 }
 
+// Trendyol adresi ürün çekilirken kaydedilir; Hepsiburada sayfasını HB SKU belirler, ilk SKU'nun ilanı açılır
+const TR_ASCII = { ı: "i", ğ: "g", ü: "u", ş: "s", ö: "o", ç: "c" };
+function hbUrl(p) {
+  const sku = (p.hb_codes || []).find((c) => /^HBC?V[0-9A-Z]{6,20}$/i.test(c)); if (!sku) return "";
+  const slug = productName(p).toLocaleLowerCase("tr").replace(/[ığüşöç]/g, (c) => TR_ASCII[c]).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return `https://www.hepsiburada.com/${slug || "urun"}-p-${sku.toUpperCase()}`;
+}
+function productLinks(p) {
+  const links = [["Trendyol", productUrl({ web_url: p.ty_url })], ["Hepsiburada", hbUrl(p)]].filter(([, u]) => u);
+  return links.length ? `<div class="plinks"><span>Ürüne git:</span>${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l} ↗</a>`).join("")}</div>` : "";
+}
+
 function renderProducts() {
   const all = state.products, q = $("#psearch").value.trim().toLowerCase();
   $("#pcount").textContent = all.length;
@@ -1207,7 +1222,7 @@ function renderProducts() {
   if (!list.length) { box.innerHTML = `<div class="empty"><h3>Eşleşen ürün yok</h3><p>Aramayı ya da pazaryeri filtresini değiştir.</p></div>`; return; }
   const pages = Math.ceil(list.length / PAGE);
   ppage = Math.min(ppage, pages - 1);
-  box.innerHTML = `<div class="plist">${list.slice(ppage * PAGE, (ppage + 1) * PAGE).map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><button class="pname" type="button" aria-expanded="false" data-open="${esc(p.product_main_id)}">${esc(productName(p))}</button>${state.canEdit ? `<span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span>` : ""}</div>`).join("")}</div>${pages > 1 ? `<div class="pager"><button class="btn alt sm" type="button" data-page="-1"${ppage ? "" : " disabled"}>Önceki</button><span>Sayfa ${ppage + 1} / ${pages}</span><button class="btn alt sm" type="button" data-page="1"${ppage + 1 < pages ? "" : " disabled"}>Sonraki</button></div>` : ""}`;
+  box.innerHTML = `<div class="plist">${list.slice(ppage * PAGE, (ppage + 1) * PAGE).map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><button class="pname" type="button" aria-expanded="false" data-open="${esc(p.product_main_id)}">${esc(productName(p))}</button>${productLinks(p)}${state.canEdit ? `<span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span>` : ""}</div>`).join("")}</div>${pages > 1 ? `<div class="pager"><button class="btn alt sm" type="button" data-page="-1"${ppage ? "" : " disabled"}>Önceki</button><span>Sayfa ${ppage + 1} / ${pages}</span><button class="btn alt sm" type="button" data-page="1"${ppage + 1 < pages ? "" : " disabled"}>Sonraki</button></div>` : ""}`;
 }
 $("#psearch").oninput = () => { ppage = 0; renderProducts(); };
 $("#pfilters").onclick = (ev) => {
@@ -1223,7 +1238,7 @@ function toggleProduct(btn) {
   const p = state.products.find((x) => x.product_main_id === btn.dataset.open); if (!p) return;
   const d = document.createElement("div"); d.className = "i";
   d.textContent = ((p.hb_codes || []).length ? `Hepsiburada stok kodları: ${p.hb_codes.join(", ")}\n\n` : "") + String(p.info ?? "");
-  btn.after(d);
+  (btn.parentElement.querySelector(".plinks") || btn).after(d);
 }
 
 $("#plist").onclick = async (ev) => {
