@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-C0sH+ZggZU3Ym575yVDk5tN4Lo6mhcX9yQbv3vh73t8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-K+fudmXY60Zwd4kOqhUjslJ2OvOIxzju3qDFRKFLdIc=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -558,6 +558,11 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="s-body">
         <p class="note" id="push-note" hidden></p>
         <div class="row"><button class="btn" id="push-toggle" type="button" hidden>Bildirimleri aç</button></div>
+        <div id="remind-row" hidden>
+          <label for="remind">Soru cevaplanmamışsa ne sıklıkla yeniden bildirim göndersin?</label>
+          <select id="remind"><option value="0">Yeniden gönderme</option><option value="5">5 dakikada bir</option><option value="15">15 dakikada bir</option><option value="30">30 dakikada bir</option><option value="60">Saatte bir</option><option value="120">2 saatte bir</option><option value="240">4 saatte bir</option></select>
+          <p class="hint">Bildirimi açtığın bütün cihazlarında geçerlidir. Bekleyen sorular tek bildirimde toplanır.</p>
+        </div>
         </div>
       </div>
 
@@ -786,6 +791,7 @@ function renderStatus() {
   $("#auto").checked = !!(st && st.auto_send);
   const iv = (st && st.check_interval_min) || 15;
   $("#interval").value = String(iv);
+  $("#remind-row").hidden = st?.remind_interval_min == null; $("#remind").value = String(st?.remind_interval_min);
   const errs = multiStore()
     ? list.filter((s) => s.last_error).map((s) => (list.length > 1 ? `${storeName(s)}: ` : "") + s.last_error)
     : st && st.last_error ? [st.last_error] : [];
@@ -1504,6 +1510,12 @@ $("#interval").onchange = (e) => {
   const v = Number(e.target.value);
   api("set_interval", { value: v })
     .then(() => { state.st.check_interval_min = v; renderStatus(); toast("Kontrol sıklığı kaydedildi."); })
+    .catch((x) => { toast(x.message, true); renderStatus(); });
+};
+$("#remind").onchange = (e) => {
+  const v = Number(e.target.value);
+  api("set_remind_interval", { value: v })
+    .then(() => { state.st.remind_interval_min = v; saveStatus(); renderStatus(); toast(v ? "Hatırlatma sıklığı kaydedildi." : "Hatırlatma kapatıldı."); })
     .catch((x) => { toast(x.message, true); renderStatus(); });
 };
 $("#auto").onchange = (e) => api("set_auto_send", { value: e.target.checked })
