@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c80y6SpHOO13go4RrAN4IJp2IOA8QgFisR/9HNNQeDc=' 'sha256-n3EqXJtDkfujSZHQta/vwdx/TEkdP1dIQEm8HjvL4rg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-n3EqXJtDkfujSZHQta/vwdx/TEkdP1dIQEm8HjvL4rg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#eef2f0">
+<meta name="theme-color" content="#f3f3f5">
 <script>
 // Tema, sayfa çizilmeden uygulanır ki açılışta yanlış renk görünmesin. Seçim bu cihazda saklanır.
 const darkQuery = matchMedia("(prefers-color-scheme:dark)");
@@ -15,7 +15,7 @@ try { theme = localStorage.getItem("theme") || "auto"; } catch {}
 function applyTheme() {
   const dark = theme === "dark" || (theme !== "light" && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1110" : "#eef2f0";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#111113" : "#f3f3f5";
 }
 applyTheme();
 darkQuery.addEventListener("change", applyTheme);
@@ -30,8 +30,8 @@ if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturest
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Manrope:wght@600..700&family=Source+Code+Pro:wght@400..500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef2f0;--panel:#fff;--sunk:#f4f7f6;--ink:#16201c;--mute:#5a6762;--faint:#8a9792;--line:#dce3e0;--chip:#e7edea;--accent:#0c6a57;--accent-ink:#fff;--soft:#dbeee8;--warn:#a35800;--warn-bg:#fcefdb;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#0c6a57;--ok-bg:#dbeee8;--plat:#ffe9d6;--plat-ink:#a04400;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1110;--panel:#141a18;--sunk:#1a2220;--ink:#e5ebe9;--mute:#97a69f;--faint:#6d7b75;--line:#24302c;--chip:#202a27;--accent:#55c9ab;--accent-ink:#05211a;--soft:#13302a;--warn:#f1b25c;--warn-bg:#33260e;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#55c9ab;--ok-bg:#13302a;--plat:#40260f;--plat-ink:#ffb37a}
+:root{color-scheme:light;--bg:#f3f3f5;--panel:#fff;--sunk:#f8f8f9;--ink:#1f1f23;--mute:#5f6068;--faint:#8b8c94;--line:#e2e2e6;--chip:#ececef;--accent:#bc4900;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#fff0e3;--warn:#7d5a00;--warn-bg:#fff3c9;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#13703c;--ok-bg:#def3e6;--plat:#ffe4cc;--plat-ink:#9a3c00;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111113;--panel:#1a1a1d;--sunk:#222226;--ink:#ececef;--mute:#a3a4ac;--faint:#777881;--line:#303035;--chip:#2a2a2f;--accent:#ff9a4d;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#3a2413;--warn:#f2cf63;--warn-bg:#352c0c;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#63cf8f;--ok-bg:#15301f;--plat:#4a2a10;--plat-ink:#ffb37a}
 *{box-sizing:border-box}
 /* telefonda uygulama gibi sabit ölçü: kaydırma serbest, parmakla yakınlaştırma kapalı */
 html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
@@ -47,7 +47,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mark{position:relative;display:inline-block;width:26px;height:22px;flex:none}
 .mark::before,.mark::after{content:"";position:absolute;border-radius:7px 7px 7px 2px}
 .mark::before{left:0;top:0;width:18px;height:14px;background:var(--faint)}
-.mark::after{right:0;bottom:0;width:18px;height:14px;background:var(--accent);border-radius:7px 7px 2px 7px;box-shadow:0 0 0 2px var(--panel)}
+.mark::after{right:0;bottom:0;width:18px;height:14px;background:var(--brand);border-radius:7px 7px 2px 7px;box-shadow:0 0 0 2px var(--panel)}
 
 /* giriş */
 .gate{min-height:100vh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
@@ -83,7 +83,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .linkbtn{background:none;border:0;padding:0;margin-top:16px;color:var(--accent);font-weight:500;font-size:14px;cursor:pointer}
 .linkbtn:hover{text-decoration:underline}
 
-.badge{min-width:20px;padding:0 6px;border-radius:999px;background:var(--warn);color:var(--panel);font-size:11px;font-weight:600;text-align:center;line-height:18px}
+.badge{min-width:20px;padding:0 6px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:11px;font-weight:600;text-align:center;line-height:18px}
 .who{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;word-break:break-all}
 .who button{margin-top:10px}
 main{padding:40px 32px 80px;max-width:1040px;width:100%;margin:0 auto;min-width:0}
@@ -102,7 +102,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 input[readonly]{background:var(--sunk);color:var(--mute)}
 textarea{min-height:96px;resize:vertical;line-height:1.55}
 select{max-width:280px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 13px;border-radius:8px;font-size:13.5px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:500;cursor:pointer;text-decoration:none;transition:filter .15s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 13px;border-radius:8px;font-size:13.5px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);font-weight:500;cursor:pointer;text-decoration:none;transition:filter .15s,background .15s}
 .btn:hover{filter:brightness(1.08)}
 .btn.alt{background:transparent;color:var(--accent);border-color:var(--line)}
 .btn.alt:hover{border-color:var(--accent);filter:none}
@@ -149,7 +149,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .seg{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .seg button{border:0;background:transparent;padding:8px 10px 9px;font-size:13.5px;color:var(--mute);font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--brand)}
 .seg .n{min-width:18px;padding:0 5px;border-radius:999px;background:var(--chip);color:var(--mute);font-size:11px;line-height:17px;text-align:center}
 .seg button[aria-pressed=true] .n{background:var(--soft);color:var(--accent)}
 .conn{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
@@ -231,7 +231,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 .switch{display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer;font-weight:500;font-size:14px}
 .switch input{appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
-.switch input:checked{background:var(--accent)}
+.switch input:checked{background:var(--brand)}
 .switch input:checked::after{transform:translateX(18px)}
 .switch span{display:block}
 .switch small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}
