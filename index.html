@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-n3EqXJtDkfujSZHQta/vwdx/TEkdP1dIQEm8HjvL4rg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-64IUfUvyKa/NN+gOOJDHhuPG2LOj16EPZzeKER2HMS4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -27,6 +27,7 @@ if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturest
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Soru Asistanı">
+<link rel="preconnect" href="https://ychhefzfregkspjskpgh.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Manrope:wght@600..700&family=Source+Code+Pro:wght@400..500&display=swap" rel="stylesheet">
 <style>
@@ -636,31 +637,78 @@ function showTab() {
 
 // Aynı sekmede başka hesaba geçilince öncekinin yetkisi ve bilgileri kalmasın
 function resetUser(uid) {
-  Object.assign(state, { uid, st: null, admin: undefined, qs: [], products: [], examples: [], store: "all", edits: {}, asks: {} });
+  Object.assign(state, { uid, st: null, admin: undefined, qs: [], qsReady: false, products: [], productsAt: 0, examples: [], store: "all", edits: {}, asks: {} });
   closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list"].forEach((x) => ($(x).innerHTML = ""));
 }
 
+// Mağaza adları ve yetki bu cihazda saklanır ki sorular, sunucudan durum gelmeden çizilebilsin. Anahtar ya da soru içermez.
+const STATUS_KEY = "durum";
+function savedStatus(uid) {
+  try { const x = JSON.parse(localStorage.getItem(STATUS_KEY)); return x?.uid === uid ? x.st : null; } catch { return null; }
+}
+function saveStatus() {
+  try {
+    if (!state.st?.approved) { localStorage.removeItem(STATUS_KEY); return; }
+    const st = { ...state.st, last_error: null, stores: state.st.stores?.map((s) => ({ ...s, last_error: null })) };
+    localStorage.setItem(STATUS_KEY, JSON.stringify({ uid: state.uid, st }));
+  } catch {}
+}
+const LOADING = `<p class="note" role="status" style="margin:0">Sorular yükleniyor…</p>`;
+
+let refreshRun = 0;
 async function refresh() {
+  const run = ++refreshRun, stale = () => run !== refreshRun; // yenisi başladıysa eskisi ekrana dokunmaz
   const { data: { session } } = await sb.auth.getSession();
+  if (stale()) return;
   $("#auth").hidden = !!session; $("#app").hidden = !session; $("#pending").hidden = true; $("#mfa").hidden = true; $("#recover").hidden = true;
   if (session?.user.id !== state.uid) resetUser(session?.user.id);
-  if (!session) return;
+  if (!session) { try { localStorage.removeItem(STATUS_KEY); } catch {} return; }
   const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (stale()) return;
   if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
     $("#app").hidden = true; $("#mfa").hidden = false; $("#mfacode").focus();
     return;
   }
   if (recovering) { $("#app").hidden = true; $("#recover").hidden = false; $("#newpass").focus(); return; }
   $("#who").textContent = session.user.email.replace(USER_DOMAIN, "");
+  if (!state.st) {
+    state.st = savedStatus(state.uid);
+    if (state.st) { state.admin = state.st.role !== "member"; renderStatus(); }
+  }
+  if (!$("#qlist").childElementCount) $("#qlist").innerHTML = LOADING;
   showTab();
-  try { state.st = await api("status"); } catch (e) { state.st = null; toast(e.message, true); }
+  // Sorular durumu ve ürünleri beklemez; binlerce ürün ancak sorular ekrana geldikten sonra çekilir
+  const questions = loadQuestions(true);
+  try { state.st = await api("status"); } catch (e) { if (!stale()) toast(e.message, true); }
+  if (stale()) return;
+  saveStatus();
   const waiting = !!state.st && state.st.approved === false;
   $("#pending").hidden = !waiting; $("#app").hidden = waiting;
   if (waiting) return;
   if (state.st) state.admin = state.st.role !== "member";
   showTab(); renderStatus();
-  await Promise.all([loadProducts(), loadQuestions(), ...(state.admin ? [loadExamples(), loadUsers()] : []), renderMfa(), renderPush()]);
+  await questions;
+  if (stale()) return;
+  if (state.qsReady) renderQuestions(true);
+  else if (!state.st) renderQuestions();
+  await Promise.all([loadProducts().then(() => { if (state.qsReady) renderQuestions(true); }), ...(state.admin ? [loadExamples(), loadUsers()] : []), renderMfa(), renderPush()]);
 }
+
+// Uygulama arka plandan öne gelince: önce sorular, sonra durum, ürünler yalnızca eskidiyse
+const PRODUCTS_STALE_MS = 10 * 60_000;
+async function resume() {
+  if (!state.uid || $("#app").hidden) return;
+  if (!state.st) { await refresh(); return; }
+  const uid = state.uid, run = refreshRun, stale = () => uid !== state.uid || run !== refreshRun;
+  await loadQuestions(true);
+  const st = await api("status").catch(() => null);
+  if (stale() || !st) return;
+  if (st.approved === false) { await refresh(); return; }
+  state.st = st; state.admin = st.role !== "member"; saveStatus(); showTab(); renderStatus();
+  if (state.qsReady) renderQuestions(true);
+  if (state.productsAt && Date.now() - state.productsAt > PRODUCTS_STALE_MS) { await loadProducts(); if (!stale() && state.qsReady) renderQuestions(true); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resume(); });
 
 function renderStatus() {
   const st = state.st, pill = $("#conn-pill"), list = stores(), conn = list.filter((s) => s.connected);
@@ -787,13 +835,29 @@ async function fetchAllQuestions(narrow) {
     if (data.length < 500) return all;
   }
 }
-async function loadQuestions() {
+let qAsked = 0, qShown = 0;
+// quiet: arka planda yenileme; kullanıcının dokunduğu kartlar yerinde kalır, kopan bağlantı bir kez daha denenir
+async function loadQuestions(quiet = false) {
+  const uid = state.uid, seq = ++qAsked, read = () => fetchAllQuestions((q) => q.neq("status", "sent").is("closed_at", null));
   try {
-    const open = await fetchAllQuestions((q) => q.neq("status", "sent").is("closed_at", null));
+    let open;
+    try { open = await read(); }
+    catch (e) {
+      if (!quiet) throw e;
+      await new Promise((ok) => setTimeout(ok, 1000)); open = await read();
+    }
+    if (uid !== state.uid || seq < qShown) return; // daha yeni bir liste zaten ekranda
+    qShown = seq;
     // Sayfalar okunurken yeni soru gelirse aynı satır iki kez dönebilir
     state.qs = [...new Map(open.map((q) => [q.id, q])).values()].sort((a, b) => askedAt(b) - askedAt(a));
-  } catch (e) { toast(e.message, true); return; }
-  renderQuestions();
+    state.qsReady = true;
+  } catch (e) {
+    if (uid !== state.uid) return;
+    toast(e.message, true);
+    if (!state.qsReady) $("#qlist").innerHTML = `<div class="empty"><h3>Sorular alınamadı</h3><p style="margin-bottom:0">Bağlantını kontrol edip uygulamayı yeniden aç.</p></div>`;
+    return;
+  }
+  if (state.st) renderQuestions(quiet); // ilk açılışta mağaza adları gelince çizilir
 }
 
 function fmtDate(s) { return s ? new Date(s).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
@@ -811,7 +875,7 @@ function paintLeft() {
 }
 setInterval(paintLeft, 60_000);
 
-function renderQuestions() {
+function renderQuestions(quiet = false) {
   renderStoreFilter();
   const qs = state.store === "all" ? state.qs : state.qs.filter((q) => String(q.store_id) === state.store);
   const nb = $("#nav-badge"); nb.textContent = state.qs.length; nb.hidden = !state.qs.length;
@@ -826,8 +890,25 @@ function renderQuestions() {
     box.innerHTML = `<div class="empty"><h3>Cevap bekleyen soru yok</h3><p style="margin-bottom:0">Yeni sorular geldikçe burada görünür.</p></div>`;
     return;
   }
-  box.innerHTML = qs.map(questionCard).join("");
+  if (quiet) patchCards(box, qs);
+  else { box.innerHTML = qs.map(questionCard).join(""); qs.forEach((q, i) => (box.children[i].cardKey = cardKey(q))); }
   paintLeft();
+}
+// Değişmeyen kart yeniden çizilmez: yazılan cevap, açık klavye ve süren gönderim bozulmaz
+const cardKey = (q) => JSON.stringify([q, stores().map((s) => [s.id, s.name, s.platform]), state.admin, skipHelp(q)]);
+function patchCards(box, qs) {
+  const old = new Map([...box.children].filter((el) => el.cardKey).map((el) => [el.dataset.q, el]));
+  const cards = qs.map((q) => {
+    const el = old.get(String(q.id)), key = cardKey(q);
+    if (el && (el.cardKey === key || el.querySelector("textarea:focus, button:disabled, [data-armed]"))) return el;
+    const t = document.createElement("template"); t.innerHTML = questionCard(q);
+    const card = t.content.firstElementChild; card.cardKey = key;
+    return card;
+  });
+  const keep = new Set(cards);
+  [...box.childNodes].forEach((el) => { if (!keep.has(el)) el.remove(); });
+  let at = box.firstChild;
+  for (const el of cards) if (el === at) at = at.nextSibling; else box.insertBefore(el, at);
 }
 // Görsel açılmazsa yerinde kutu simgesi kalır (error olayı yukarı çıkmaz, yakalama aşamasında dinlenir)
 $("#qlist").addEventListener("error", (e) => { if (e.target.matches?.(".pimg img")) e.target.parentElement.innerHTML = BOX_ICON; }, true);
@@ -840,11 +921,12 @@ function skipHelp(q) {
   const code = String(q.product_main_id ?? ""), bare = code.replace(/^HK(?=\d{8,}$)/i, "");
   const has = state.products.some((p) => p.product_main_id === code || (p.hb_codes || []).includes(code) || (hbq && ((p.barcodes || []).includes(code) || (p.barcodes || []).includes(bare))));
   let why = "";
-  if (missing) why = !q.product_main_id ? `${PLAT[platOf(sto)]} bu soruya ürün kodu göndermedi, eşleştirilemedi.`
+  if (missing && q.product_main_id && !has && !state.productsAt) why = "Ürün listesi kontrol ediliyor…";
+  else if (missing) why = !q.product_main_id ? `${PLAT[platOf(sto)]} bu soruya ürün kodu göndermedi, eşleştirilemedi.`
     : has ? `<code>${esc(q.product_main_id)}</code> artık Ürünler listesinde. Yeniden dene'ye basınca cevap hazırlanır.`
     : hbq ? `<code>${esc(q.product_main_id)}</code> Hepsiburada stok kodu hiçbir üründe yok. Ürünler sayfasında "Mağazalardan ürünleri çek"e bas ya da ürünü düzenleyip bu kodu "Hepsiburada stok kodları" alanına ekle, sonra yeniden dene.`
     : `<code>${esc(q.product_main_id)}</code> kodlu ürün Ürünler listesinde yok. Ekleyip yeniden dene.`;
-  const add = missing && q.product_main_id && !has ? `<button class="btn alt sm" type="button" data-addp="${esc(q.product_main_id)}" data-hb="${hbq ? 1 : ""}">${hbq ? "Kodu bir ürüne ekle" : "Ürünü ekle"}</button>` : "";
+  const add = missing && q.product_main_id && !has && state.productsAt ? `<button class="btn alt sm" type="button" data-addp="${esc(q.product_main_id)}" data-hb="${hbq ? 1 : ""}">${hbq ? "Kodu bir ürüne ekle" : "Ürünü ekle"}</button>` : "";
   return { why: why ? `<p class="note">${why}</p>` : "", buttons: `${add}<button class="btn alt sm" type="button" data-retry="${q.id}">Yeniden dene</button>` };
 }
 
@@ -893,7 +975,7 @@ function questionCard(q) {
     reply = `${err}${draft ? kindNote(q) : ""}${help.why}<label class="sr" for="d${q.id}">Cevap</label><textarea id="d${q.id}" data-d="${q.id}" maxlength="${MAX_ANSWER}" placeholder="Müşteriye gidecek cevabı yaz">${esc(v)}</textarea>
     <div class="rfoot"><span class="count" data-c="${q.id}">${v.length} / ${MAX_ANSWER}</span>${help.buttons}${ask}<button class="btn" type="button" data-send="${q.id}">${draft ? "Onayla ve gönder" : "Müşteriye gönder"}</button></div><p class="note err" style="margin:8px 0 0" data-m="${q.id}" hidden></p><div data-askbox="${q.id}">${askBox(q.id)}</div>`;
   }
-  return `<article class="thread">
+  return `<article class="thread" data-q="${q.id}">
     <div class="qhead">${plat}${name}${left}</div>
     <div class="qbody">
       <div class="prod"><div class="pimg">${img}</div><p class="pname" title="${esc(q.product_name)}">${esc(q.product_name || "Ürün")}</p>${q.product_main_id ? `<p class="pcode">Kod: ${esc(q.product_main_id)}</p>` : ""}${go}</div>
@@ -1025,7 +1107,7 @@ async function loadProducts() {
     all.push(...data);
     if (data.length < 500) break;
   }
-  state.products = all; renderProducts();
+  state.products = all; state.productsAt = Date.now(); renderProducts();
 }
 
 const PAGE = 20;
@@ -1398,8 +1480,9 @@ $("#push-toggle").onclick = async (ev) => {
   await renderPush(); b.disabled = false;
 };
 if (canPush) navigator.serviceWorker.addEventListener("message", (e) => {
-  if (e.data !== "sorular" || $("#app").hidden) return;
-  location.hash = "#sorular"; loadQuestions();
+  if ($("#app").hidden) return;
+  if (e.data === "sorular") location.hash = "#sorular"; // bildirime dokunuldu
+  if (e.data === "sorular" || e.data === "yeni") loadQuestions(true);
 });
 
 // ---------- Tema ----------
@@ -1534,8 +1617,20 @@ $("#pw-save").onclick = async (ev) => {
 if (linkError) $("#auth-msg").textContent = linkError;
 
 window.addEventListener("hashchange", showTab);
-sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") recovering = true; setTimeout(refresh, 0); }); // callback içinde await etme: kilitlenir
-refresh();
+// Oturumu olan kişi, oturum yenilenirken giriş formunu görmesin
+try {
+  if (!recovering && !linkError && localStorage.getItem(sb.auth.storageKey)) { $("#auth").hidden = true; $("#app").hidden = false; $("#qlist").innerHTML = LOADING; showTab(); }
+} catch {}
+
+// İlk yüklemeyi INITIAL_SESSION başlatır. Uygulama öne geldikçe ve oturum yenilendikçe gelen olaylar aynı kişi için
+// her şeyi baştan yüklemez; öne gelişi resume() karşılar.
+let authReady = false;
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") recovering = true;
+  if (event === "INITIAL_SESSION") authReady = true;
+  if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && (!authReady || session?.user.id === state.uid)) return;
+  setTimeout(refresh, 0); // callback içinde await etme: kilitlenir
+});
 </script>
 </body>
 </html>
