@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-n3EqXJtDkfujSZHQta/vwdx/TEkdP1dIQEm8HjvL4rg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-LwE7xAEIrboqNqhN9tBpTNh+m8EF3J/qg1dDNU+o3Jw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -157,6 +157,10 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .conn.ok::before{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
 .conn.warn::before{background:var(--warn);box-shadow:0 0 0 4px var(--warn-bg)}
 
+.views{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+.views button{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.views button:hover{border-color:var(--faint);color:var(--ink)}
+.views button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--accent)}
 #store-filter{flex-basis:100%;border-bottom:1px solid var(--line)}
 /* soru kartı: üstte mağaza ve süre, solda ürün, sağda konuşma ve cevap */
 .thread{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
@@ -178,6 +182,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .chat{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
 .chat p{max-width:85%;padding:8px 12px;border-radius:12px;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
 .chat .them{align-self:flex-start;background:var(--sunk);border:1px solid var(--line);border-bottom-left-radius:3px}
+.chat:last-child{margin-bottom:0}
 .chat .now{font-size:15.5px;font-weight:500;line-height:1.45}
 .chat .now time{font-weight:400}
 .chat .us{align-self:flex-end;background:var(--soft);border-bottom-right-radius:3px}
@@ -351,6 +356,10 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="page-head">
         <div><h2>Sorular</h2><p id="qcount"></p></div>
         <div class="head-actions"><span class="conn" id="conn-pill" hidden></span><button class="btn alt" id="check-now" type="button">Şimdi kontrol et</button></div>
+        <div class="views" id="view-filter" role="group" aria-label="Soru durumu filtresi">
+          <button type="button" data-view="open" aria-pressed="true">Cevap bekleyenler</button>
+          <button type="button" data-view="sent" aria-pressed="false">Yanıtlananlar (son 24 saat)</button>
+        </div>
         <div class="seg" id="store-filter" role="group" aria-label="Mağaza filtresi" hidden></div>
       </div>
       <div class="scroll">
@@ -579,7 +588,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const TABS = ["sorular", "urunler", "ornekler", "ayarlar", "hesap"];
 const ADMIN_TABS = ["ornekler", "ayarlar"]; // asıl engel sunucuda ve veritabanında; burada yalnızca gizlenir
-const state = { st: null, qs: [], products: [], examples: [], store: "all", edits: {}, asks: {}, admin: undefined }; // edits: gönderilmemiş düzeltmeler, liste yeniden çizilince kaybolmasın; asks: AI'ye sor konuşmaları, sayfa kapanınca silinir
+const state = { st: null, qs: [], sent: null, view: "open", products: [], examples: [], store: "all", edits: {}, asks: {}, admin: undefined }; // edits: gönderilmemiş düzeltmeler, liste yeniden çizilince kaybolmasın; asks: AI'ye sor konuşmaları, sayfa kapanınca silinir
 
 // Mağazalar: sunucu "stores" listesi döndürüyorsa çoklu mağaza modu, döndürmüyorsa eski tek bağlantı
 const multiStore = () => !!state.st && Array.isArray(state.st.stores);
@@ -635,7 +644,7 @@ function showTab() {
 
 // Aynı sekmede başka hesaba geçilince öncekinin yetkisi ve bilgileri kalmasın
 function resetUser(uid) {
-  Object.assign(state, { uid, st: null, admin: undefined, qs: [], products: [], examples: [], store: "all", edits: {}, asks: {} });
+  Object.assign(state, { uid, st: null, admin: undefined, qs: [], sent: null, view: "open", products: [], examples: [], store: "all", edits: {}, asks: {} });
   closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list"].forEach((x) => ($(x).innerHTML = ""));
 }
 
@@ -684,22 +693,27 @@ function renderStatus() {
   renderStoreFilter();
 }
 
-// Pazaryeri panellerindeki gibi sekmeler; sayılar cevap bekleyen sorulardır
+// Pazaryeri panellerindeki gibi sekmeler; sayılar seçili listedeki (bekleyen ya da yanıtlanan) sorulardır
 function renderStoreFilter() {
   const list = stores().filter((s) => s.id != null), box = $("#store-filter");
   box.hidden = list.length < 2;
   if (box.hidden) { state.store = "all"; return; }
   if (state.store !== "all" && !list.some((s) => String(s.id) === state.store)) state.store = "all";
-  const count = (id) => state.qs.filter((q) => String(q.store_id) === id).length;
+  const count = (id) => shownQs().filter((q) => String(q.store_id) === id).length;
   const tab = (id, label, n) => `<button type="button" data-store="${esc(id)}" aria-pressed="${state.store === id}">${esc(label)}<span class="n">${n}</span></button>`;
   const x = box.scrollLeft, focused = box.contains(document.activeElement);
-  box.innerHTML = tab("all", "Tümü", state.qs.length) + list.map((s) => tab(String(s.id), storeName(s), count(String(s.id)))).join("");
+  box.innerHTML = tab("all", "Tümü", shownQs().length) + list.map((s) => tab(String(s.id), storeName(s), count(String(s.id)))).join("");
   box.scrollLeft = x;
   if (focused) box.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 }
 $("#store-filter").onclick = (e) => {
   const b = e.target.closest("[data-store]"); if (!b) return;
   state.store = b.dataset.store; renderQuestions();
+};
+$("#view-filter").onclick = (e) => {
+  const b = e.target.closest("[data-view]"); if (!b || b.dataset.view === state.view) return;
+  state.view = b.dataset.view; renderQuestions();
+  if (state.view === "sent") loadQuestions();
 };
 
 // ---------- Mağazalar (Ayarlar) ----------
@@ -775,7 +789,10 @@ $("#store-list").onclick = async (ev) => {
 };
 
 // ---------- Sorular ----------
-// Yalnızca cevap bekleyen sorular görünür: yanıtlananlar ve mağazanın artık cevap kabul etmedikleri gizlenir, silinmez.
+// Açılışta yalnızca cevap bekleyenler görünür; son 24 saatte yanıtlananlar üstteki filtreyle açılır.
+// Mağazanın artık cevap kabul etmedikleri gizlenir, silinmez.
+const SENT_MS = 24 * 3600_000;
+const shownQs = () => state.view === "sent" ? state.sent || [] : state.qs; // state.sent: null iken liste henüz okunmadı
 const askedAt = (q) => new Date(q.asked_at || q.created_at).getTime();
 async function fetchAllQuestions(narrow) {
   const all = [];
@@ -791,7 +808,16 @@ async function loadQuestions() {
     const open = await fetchAllQuestions((q) => q.neq("status", "sent").is("closed_at", null));
     // Sayfalar okunurken yeni soru gelirse aynı satır iki kez dönebilir
     state.qs = [...new Map(open.map((q) => [q.id, q])).values()].sort((a, b) => askedAt(b) - askedAt(a));
-  } catch (e) { toast(e.message, true); return; }
+    if (state.view === "sent") {
+      const since = new Date(Date.now() - SENT_MS).toISOString();
+      const sent = await fetchAllQuestions((q) => q.eq("status", "sent").gte("answered_at", since));
+      state.sent = [...new Map(sent.map((q) => [q.id, q])).values()].sort((a, b) => new Date(b.answered_at) - new Date(a.answered_at));
+    }
+  } catch (e) {
+    toast(e.message, true);
+    if (state.view === "sent" && !state.sent) { state.view = "open"; renderQuestions(); }
+    return;
+  }
   renderQuestions();
 }
 
@@ -812,17 +838,21 @@ setInterval(paintLeft, 60_000);
 
 function renderQuestions() {
   renderStoreFilter();
-  const qs = state.store === "all" ? state.qs : state.qs.filter((q) => String(q.store_id) === state.store);
+  const sent = state.view === "sent", list = shownQs();
+  document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+  const qs = state.store === "all" ? list : list.filter((q) => String(q.store_id) === state.store);
   const nb = $("#nav-badge"); nb.textContent = state.qs.length; nb.hidden = !state.qs.length;
-  $("#qcount").textContent = qs.length ? `${qs.length} soru cevap bekliyor` : "";
+  $("#qcount").textContent = qs.length ? `${qs.length} soru ${sent ? "yanıtlandı" : "cevap bekliyor"}` : "";
 
   const box = $("#qlist");
   if (!state.st || !anyConnected() || !state.st.has_anthropic_key) {
     box.innerHTML = `<div class="empty"><h3>Kurulum tamamlanmadı</h3>${state.admin === false ? "<p>Yönetici mağaza bağlantısını ve Anthropic anahtarını ekleyince sorular burada görünür.</p>" : `<p>Soruları çekebilmek için en az bir mağaza ekle ve Anthropic anahtarını kaydet.</p><a class="btn" href="#ayarlar" style="text-decoration:none;display:inline-block">Ayarlara git</a>`}</div>`;
     return;
   }
+  if (sent && !state.sent) { box.innerHTML = `<p class="note" role="status">Yükleniyor…</p>`; return; }
   if (!qs.length) {
-    box.innerHTML = `<div class="empty"><h3>Cevap bekleyen soru yok</h3><p style="margin-bottom:0">Yeni sorular geldikçe burada görünür.</p></div>`;
+    box.innerHTML = sent ? `<div class="empty"><h3>Son 24 saatte yanıtlanan soru yok</h3></div>`
+      : `<div class="empty"><h3>Cevap bekleyen soru yok</h3><p style="margin-bottom:0">Yeni sorular geldikçe burada görünür.</p></div>`;
     return;
   }
   box.innerHTML = qs.map(questionCard).join("");
@@ -864,25 +894,27 @@ function kindNote(q) {
   return `<div class="kind"><span class="pill pending_review">Çıkarım, kontrol et</span>${q.ai_note ? `<p class="note">${esc(q.ai_note)}</p>` : ""}</div>`;
 }
 
-// Konuşma: aynı müşterinin bu ürünle ilgili önceki mesajları, verilen cevaplar ve en altta cevap bekleyen soru
+// Konuşma: aynı müşterinin bu ürünle ilgili önceki mesajları, verilen cevaplar ve en altta sorunun kendisi, yanıtlandıysa cevabıyla
 const CHAT_SHOWN = 4;
 function chat(q) {
   const list = Array.isArray(q.thread) ? q.thread : [];
   const bubble = (m) => `<p class="${m.from === "seller" ? "us" : "them"}"><span class="sr">${m.from === "seller" ? "Mağaza" : "Müşteri"}: </span>${esc(m.text)}${m.at ? `<time>${fmtDate(m.at)}</time>` : ""}</p>`;
   const older = list.slice(0, -CHAT_SHOWN), recent = list.slice(-CHAT_SHOWN);
-  return `<div class="chat" role="group" aria-label="Müşteriyle konuşma">${older.length ? `<details><summary>Önceki ${older.length} mesaj</summary><div class="older">${older.map(bubble).join("")}</div></details>` : ""}${recent.map(bubble).join("")}<p class="them now"><span class="sr">Cevap bekleyen soru: </span>${esc(q.question_text)}<time>${fmtDate(q.asked_at || q.created_at)}</time></p></div>`;
+  return `<div class="chat" role="group" aria-label="Müşteriyle konuşma">${older.length ? `<details><summary>Önceki ${older.length} mesaj</summary><div class="older">${older.map(bubble).join("")}</div></details>` : ""}${recent.map(bubble).join("")}<p class="them now"><span class="sr">${q.status === "sent" ? "Müşteri" : "Cevap bekleyen soru"}: </span>${esc(q.question_text)}<time>${fmtDate(q.asked_at || q.created_at)}</time></p>${q.status === "sent" && q.draft ? bubble({ from: "seller", text: q.draft, at: q.answered_at }) : ""}</div>`;
 }
 
+const ANSWERED_BY = { panel: "Bu panelden yanıtlandı", assistant: "Otomatik yanıtlandı", marketplace: "Mağaza panelinden yanıtlandı" };
 const MAX_ANSWER = 2000;
 function questionCard(q) {
   const all = stores(), sto = all.find((s) => String(s.id) === String(q.store_id)) ?? (all.length === 1 ? all[0] : null);
   const plat = sto ? `<span class="plat">${PLAT[platOf(sto)]}</span>` : "";
   const name = sto && all.length > 1 ? `<span class="sn">${esc(storeName(sto))}</span>` : "";
-  const left = q.expire_at ? `<span class="left" data-left="${esc(q.expire_at)}" title="Son cevap: ${fmtDate(q.expire_at)}"></span>` : "";
+  const left = q.status === "sent" ? `<span class="left">${ANSWERED_BY[q.answered_by] || "Yanıtlandı"}</span>` : q.expire_at ? `<span class="left" data-left="${esc(q.expire_at)}" title="Son cevap: ${fmtDate(q.expire_at)}"></span>` : "";
   const url = productUrl(q), go = url ? `<a class="golink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ürüne git ↗</a>` : "";
   const img = q.image_url ? `<img src="${esc(q.image_url)}" alt="" loading="lazy" decoding="async">` : BOX_ICON;
   let reply;
-  if (q.status === "new") reply = `<p class="note" style="margin:0">Cevap hazırlanıyor.</p>`;
+  if (q.status === "sent") reply = q.draft ? "" : `<p class="note" style="margin:0">Cevabın metni mağazadan alınamadı.</p>`; // yanıtlanmış soruda işlem yapılamaz
+  else if (q.status === "new") reply = `<p class="note" style="margin:0">Cevap hazırlanıyor.</p>`;
   else {
     const draft = q.status === "pending_review", help = draft ? { why: "", buttons: "" } : skipHelp(q);
     const v = state.edits[q.id] ?? (q.status === "skipped" ? "" : q.draft) ?? "";
@@ -1398,7 +1430,7 @@ $("#push-toggle").onclick = async (ev) => {
 };
 if (canPush) navigator.serviceWorker.addEventListener("message", (e) => {
   if (e.data !== "sorular" || $("#app").hidden) return;
-  location.hash = "#sorular"; loadQuestions();
+  location.hash = "#sorular"; state.view = "open"; loadQuestions();
 });
 
 // ---------- Tema ----------
