@@ -30,8 +30,8 @@ if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturest
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Manrope:wght@600..700&family=Source+Code+Pro:wght@400..500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3f3f5;--panel:#fff;--sunk:#f8f8f9;--ink:#1f1f23;--mute:#5f6068;--faint:#8b8c94;--line:#e2e2e6;--chip:#ececef;--accent:#bc4900;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#fff0e3;--warn:#7d5a00;--warn-bg:#fff3c9;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#13703c;--ok-bg:#def3e6;--plat:#ffe4cc;--plat-ink:#9a3c00;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
-:root[data-theme=dark]{color-scheme:dark;--bg:#111113;--panel:#1a1a1d;--sunk:#222226;--ink:#ececef;--mute:#a3a4ac;--faint:#777881;--line:#303035;--chip:#2a2a2f;--accent:#ff9a4d;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#3a2413;--warn:#f2cf63;--warn-bg:#352c0c;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#63cf8f;--ok-bg:#15301f;--plat:#4a2a10;--plat-ink:#ffb37a}
+:root{color-scheme:light;--bg:#f3f3f5;--panel:#fff;--sunk:#f8f8f9;--ink:#1f1f23;--mute:#5f6068;--faint:#8b8c94;--line:#e2e2e6;--chip:#ececef;--accent:#1f1f23;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#ececef;--warn:#7d5a00;--warn-bg:#fff3c9;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#13703c;--ok-bg:#def3e6;--plat:#fff;--plat-ink:#1f1f23;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111113;--panel:#1a1a1d;--sunk:#222226;--ink:#ececef;--mute:#a3a4ac;--faint:#777881;--line:#303035;--chip:#2a2a2f;--accent:#ececef;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#2a2a2f;--warn:#f2cf63;--warn-bg:#352c0c;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#63cf8f;--ok-bg:#15301f;--plat:#2a2a2f;--plat-ink:#ececef}
 *{box-sizing:border-box}
 /* telefonda uygulama gibi sabit ölçü: kaydırma serbest, parmakla yakınlaştırma kapalı */
 html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
@@ -66,6 +66,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .nav a span:first-of-type{flex:1}
 .nav a:hover{background:var(--sunk);color:var(--ink)}
 .nav a[aria-current=page]{background:var(--soft);color:var(--accent)}
+.nav a[aria-current=page] svg,.nav a.parent-active svg{color:var(--brand)}
 .nav a.parent-active{background:var(--soft);color:var(--accent)}
 .navgroup{position:relative}
 .navgroup > a{padding-right:40px}
@@ -78,10 +79,9 @@ button,input,textarea,select{font:inherit;color:inherit}
 .subnav a svg{width:16px;height:16px}
 .crumb{display:inline-block;margin-bottom:4px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500}
 .crumb::after{content:" /";color:var(--faint)}
-.crumb:hover{color:var(--accent)}
+.crumb:hover{color:var(--accent);text-decoration:underline}
 .only-mobile-inline{display:none}
-.linkbtn{background:none;border:0;padding:0;margin-top:16px;color:var(--accent);font-weight:500;font-size:14px;cursor:pointer}
-.linkbtn:hover{text-decoration:underline}
+.linkbtn{background:none;border:0;padding:0;margin-top:16px;color:var(--accent);font-weight:500;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
 .badge{min-width:20px;padding:0 6px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:11px;font-weight:600;text-align:center;line-height:18px}
 .who{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;word-break:break-all}
@@ -98,7 +98,7 @@ main{padding:40px 32px 80px;max-width:1040px;width:100%;margin:0 auto;min-width:
 label{display:block;font-weight:500;font-size:13px;margin:14px 0 6px}
 input[type=text],input[type=email],input[type=password],input[type=search],textarea,select{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--ink);transition:border-color .15s}
 input:hover,textarea:hover,select:hover{border-color:var(--faint)}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--soft)}
 input[readonly]{background:var(--sunk);color:var(--mute)}
 textarea{min-height:96px;resize:vertical;line-height:1.55}
 select{max-width:280px}
@@ -161,7 +161,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 /* soru kartı: üstte mağaza ve süre, solda ürün, sağda konuşma ve cevap */
 .thread{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
 .qhead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:9px 18px;background:var(--sunk);border-bottom:1px solid var(--line);font-size:13px}
-.plat{padding:1px 8px;border-radius:5px;background:var(--plat);color:var(--plat-ink);font-size:12px;font-weight:600;line-height:20px}
+.plat{padding:0 8px;border:1px solid var(--line);border-radius:5px;background:var(--plat);color:var(--plat-ink);font-size:12px;font-weight:600;line-height:20px}
 .qhead .sn{min-width:0;font-weight:500;overflow-wrap:anywhere}
 .qhead .left{margin-left:auto;color:var(--mute);font-weight:500}
 .qhead .left.soon{color:var(--bad)}
@@ -172,8 +172,8 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .pimg img{width:100%;height:100%;object-fit:contain;background:#fff}
 .prod .pname{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .prod .pcode{color:var(--mute);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
-.prod .golink{display:inline-block;padding:8px 0;color:var(--accent);font-weight:500;text-decoration:none}
-.prod .golink:hover{text-decoration:underline}
+.prod .golink{display:inline-block;padding:8px 0;color:var(--accent);font-weight:500;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.prod .golink:hover{text-decoration-color:currentColor}
 .talk{padding:16px 18px;min-width:0}
 .chat{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
 .chat p{max-width:85%;padding:8px 12px;border-radius:12px;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
@@ -189,7 +189,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .ask{margin-top:12px;padding:14px;border-radius:10px;background:var(--sunk);border:1px solid var(--line)}
 .ask .aq{font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
 .ask .aa{margin:6px 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}
-.ask .adraft{margin:0 0 14px;padding-left:12px;border-left:2px solid var(--accent)}
+.ask .adraft{margin:0 0 14px;padding-left:12px;border-left:2px solid var(--faint)}
 .ask .adraft p{color:var(--mute);overflow-wrap:anywhere;white-space:pre-wrap;margin-bottom:8px}
 .ask .ahint{color:var(--mute);font-size:13px;margin-bottom:10px}
 .thread .ask textarea{min-height:44px}
@@ -208,7 +208,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prow:hover{background:var(--sunk)}
 .prow code{justify-self:start;margin-top:2px}
 .prow .pname{justify-self:start;max-width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.prow .pname:hover,.prow .pname[aria-expanded=true]{color:var(--accent)}
+.prow .pname:hover,.prow .pname[aria-expanded=true]{text-decoration:underline;text-underline-offset:3px}
 .prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
 #pfilters{border-bottom:1px solid var(--line);margin-bottom:12px}
 .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px;color:var(--mute);font-size:13px}
@@ -218,7 +218,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .erow:first-child{border-top:0}
 .erow .eq{font-weight:500;overflow-wrap:anywhere}
 .erow .eq::before{content:"Soru  ";color:var(--faint);font-weight:400;font-size:13px}
-.erow .ea{grid-column:1;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;padding-left:12px;border-left:2px solid var(--accent)}
+.erow .ea{grid-column:1;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;padding-left:12px;border-left:2px solid var(--faint)}
 .erow .acts{grid-column:2;grid-row:1 / span 2;align-items:flex-start}
 #psearch{margin-bottom:12px}
 .qr{display:block;width:180px;height:180px;background:#fff;padding:10px;border-radius:12px;margin:10px 0}
