@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-64IUfUvyKa/NN+gOOJDHhuPG2LOj16EPZzeKER2HMS4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-oAFl9pt94KQNpJcuHwRIDP+V36Gqn2cJ7kb1N+Hc1ro=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -213,6 +213,8 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prow .pname:hover,.prow .pname[aria-expanded=true]{text-decoration:underline;text-underline-offset:3px}
 .prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
 #pfilters{border-bottom:1px solid var(--line);margin-bottom:12px}
+#punlist{margin-top:12px}.urow{display:grid;grid-template-columns:1fr minmax(180px,280px) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.urow small{color:var(--mute)}.urow a{color:inherit;font-weight:500}#punlinked h3{display:block}
 .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px;color:var(--mute);font-size:13px}
 .prow .acts,.erow .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .prow .acts{grid-column:3;grid-row:1 / span 2}
@@ -276,6 +278,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .talk{padding:14px}
   #store-filter{border-bottom:0;touch-action:pan-x;overscroll-behavior:none}
   .page-head:has(#store-filter:not([hidden])){padding-bottom:0}
+  .urow{grid-template-columns:1fr auto}.urow>span{grid-column:1/-1}
   .prow{grid-template-columns:1fr}.prow .i,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   .erow{grid-template-columns:1fr}.erow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
@@ -377,8 +380,13 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 
       <div class="card">
         <h3>Mağazadan ürünleri çek</h3>
-        <p class="hint">Trendyol ve Hepsiburada mağazalarındaki ürünlerin adını, açıklamasını ve eşleştirme kodlarını buraya aktarır. Senin yazdığın ya da düzelttiğin bilgiler değişmez; daha önce otomatik çekilmiş bilgiler ad ve açıklamaya sadeleşir. Hepsiburada ürünü barkodla kayıtlı bir ürüne uyuyorsa stok kodu o ürüne eklenir. Ürün sayısına göre bir iki dakika sürebilir.</p>
+        <p class="hint">Trendyol ve Hepsiburada mağazalarındaki ürünlerin adını, açıklamasını ve eşleştirme kodlarını buraya aktarır. Kayıtlı açıklama mağazadaki güncel açıklamayla değişir. Hepsiburada ürünü ya da ilanı kayıtlı bir ürüne uyuyorsa stok kodu ve HB SKU'su o ürüne eklenir. Ürün sayısına göre bir iki dakika sürebilir.</p>
         <div class="row"><button class="btn alt" id="pimport" type="button">Mağazalardan ürünleri çek</button></div>
+      </div>
+      <div class="card" id="punlinked" hidden>
+        <h3>Ürüne bağlanmamış Hepsiburada ilanları <span class="n" id="puncount"></span></h3>
+        <p class="hint">Bu ilanlar satışta, ama Hepsiburada adını ve barkodunu göndermediği için hangi ürün olduğu bilinmiyor. İlanın barkodunu ya da ürün kodunu yazıp bağla; soruları o ürünün bilgisiyle cevaplanır.</p>
+        <div id="punlist"></div>
       </div>
       <div class="card">
         <h3>CSV ile ürün yükle</h3>
@@ -637,6 +645,7 @@ function showTab() {
 
 // Aynı sekmede başka hesaba geçilince öncekinin yetkisi ve bilgileri kalmasın
 function resetUser(uid) {
+  unlinked = []; $("#punlist").innerHTML = "";
   Object.assign(state, { uid, st: null, admin: undefined, qs: [], qsReady: false, products: [], productsAt: 0, examples: [], store: "all", edits: {}, asks: {} });
   closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list"].forEach((x) => ($(x).innerHTML = ""));
 }
@@ -691,7 +700,7 @@ async function refresh() {
   if (stale()) return;
   if (state.qsReady) renderQuestions(true);
   else if (!state.st) renderQuestions();
-  await Promise.all([loadProducts().then(() => { if (state.qsReady) renderQuestions(true); }), ...(state.admin ? [loadExamples(), loadUsers()] : []), renderMfa(), renderPush()]);
+  await Promise.all([loadUnlinked(), loadProducts().then(() => { if (state.qsReady) renderQuestions(true); }), ...(state.admin ? [loadExamples(), loadUsers()] : []), renderMfa(), renderPush()]);
 }
 
 // Uygulama arka plandan öne gelince: önce sorular, sonra durum, ürünler yalnızca eskidiyse
@@ -1107,8 +1116,47 @@ async function loadProducts() {
     all.push(...data);
     if (data.length < 500) break;
   }
-  state.products = all; state.productsAt = Date.now(); renderProducts();
+  state.products = all; state.productsAt = Date.now(); renderProducts(); renderUnlinked();
 }
+
+// Hepsiburada'nın adını ve barkodunu vermediği, bu yüzden hiçbir ürüne bağlanamayan ilanlar
+let unlinked = [], unshown = 20;
+async function loadUnlinked() {
+  try { unlinked = (await api("hb_unlinked")).items || []; } catch { return; } // liste gelmezse ürünler yine çalışır
+  renderUnlinked();
+}
+function renderUnlinked() {
+  const known = new Set(state.products.flatMap((p) => p.hb_codes || []));
+  const list = state.productsAt ? unlinked.filter((u) => !known.has(u.hb_sku)) : [];
+  const typed = new Map([...document.querySelectorAll("#punlist input")].map((x) => [x.dataset.sku, x.value]));
+  $("#punlinked").hidden = !list.length; $("#puncount").textContent = list.length ? `(${list.length})` : "";
+  $("#punlist").innerHTML = list.slice(0, unshown).map((u) => `<div class="urow"><span><a href="https://www.hepsiburada.com/urun-p-${esc(encodeURIComponent(u.hb_sku))}" target="_blank" rel="noopener noreferrer">${esc(u.hb_sku)} ↗</a> <small>${u.merchant_sku && u.merchant_sku !== u.hb_sku ? `Stok kodu ${esc(u.merchant_sku)} · ` : ""}Stok ${Number(u.stock) || 0}</small></span><input type="text" autocomplete="off" data-sku="${esc(u.hb_sku)}" value="${esc(typed.get(u.hb_sku) || "")}" placeholder="Barkod ya da ürün kodu" aria-label="${esc(u.hb_sku)} için barkod ya da ürün kodu"><button class="btn alt sm" type="button" data-link="${esc(u.hb_sku)}">Bağla</button></div>`).join("")
+    + (list.length > unshown ? `<div class="row"><button class="btn alt sm" type="button" data-more="1">Daha fazla göster</button></div>` : "");
+}
+async function linkListing(btn) {
+  const u = unlinked.find((x) => x.hb_sku === btn.dataset.link), code = btn.closest(".urow").querySelector("input").value.trim();
+  if (!u) return;
+  if (!code) { toast("Önce ilanın barkodunu ya da ürün kodunu yaz.", true); return; }
+  const p = state.products.find((x) => x.product_main_id === code) || state.products.find((x) => (x.barcodes || []).includes(code)) || state.products.find((x) => (x.hb_codes || []).includes(code));
+  if (!p) { toast(`${code} kodlu ya da barkodlu kayıtlı ürün yok.`, true); return; }
+  btn.disabled = true;
+  try {
+    const hb_codes = [...new Set([...(p.hb_codes || []), u.hb_sku, u.merchant_sku].filter(Boolean))];
+    if (hb_codes.length > 200) throw new Error("Bu üründe en fazla 200 Hepsiburada kodu olabilir.");
+    const { data, error } = await sb.from("products").update({ hb_codes }).eq("product_main_id", p.product_main_id).select("product_main_id");
+    if (error) throw error;
+    if (!data.length) throw new Error("Ürün bulunamadı; sayfayı yenileyip tekrar dene.");
+    p.hb_codes = hb_codes;
+    toast(`${u.hb_sku} bağlandı: ${productName(p)}`);
+    renderProducts(); renderUnlinked(); renderQuestions();
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = false;
+}
+$("#punlist").onclick = (ev) => {
+  if (ev.target.dataset.more) { unshown += 50; renderUnlinked(); }
+  if (ev.target.dataset.link) linkListing(ev.target);
+};
+$("#punlist").onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.dataset.sku) linkListing(ev.target.closest(".urow").querySelector("button")); };
 
 const PAGE = 20;
 let ppage = 0, pplat = "all";
@@ -1228,7 +1276,7 @@ $("#pimport").onclick = async (ev) => {
     .sort((a, b) => (platOf(a) === "hepsiburada") - (platOf(b) === "hepsiburada")); // Hepsiburada ürünleri Trendyol barkodlarıyla eşleşsin diye en son
   if (!list.length) { toast(state.admin === false ? "Önce yöneticinin bir mağaza eklemesi gerekir." : "Önce Ayarlar'dan bir mağaza ekle.", true); return; }
   const btn = ev.currentTarget; btn.disabled = true;
-  let added = 0, filled = 0, kept = 0, linked = 0, updated = 0, noDesc = 0, run; const errs = [];
+  let added = 0, filled = 0, kept = 0, linked = 0, updated = 0, noDesc = 0, skus = 0, open = 0, run; const errs = [];
   for (const [i, s] of list.entries()) {
     const label = list.length > 1 ? `Çekiliyor (${i + 1}/${list.length}): ${storeName(s)}` : "Ürünler çekiliyor";
     // Mağaza parça parça çekilir; next boş gelene kadar kaldığı yerden devam edilir
@@ -1236,7 +1284,7 @@ $("#pimport").onclick = async (ev) => {
       for (let cursor = null, part = 1; ; part++) {
         btn.textContent = `${label}${part > 1 ? `, bölüm ${part}` : ""}…`;
         const r = await api("import_products", { store_id: s.id, cursor, run });
-        run = r.run; added += r.added || 0; filled += r.filled || 0; kept += r.kept || 0; linked += r.linked || 0; updated += r.updated || 0; noDesc += r.no_description || 0;
+        run = r.run; added += r.added || 0; filled += r.filled || 0; kept += r.kept || 0; linked += r.linked || 0; updated += r.updated || 0; noDesc += r.no_description || 0; skus += r.sku_added || 0; open += r.unlinked || 0;
         if (!r.next) break;
         cursor = r.next;
       }
@@ -1244,8 +1292,8 @@ $("#pimport").onclick = async (ev) => {
     catch (e) { errs.push(`${storeName(s)}: ${e.message}`); }
   }
   btn.disabled = false; btn.textContent = "Mağazalardan ürünleri çek";
-  await loadProducts(); renderQuestions();
-  const msg = `${added} yeni ürün eklendi, ${filled} boş ürünün bilgisi dolduruldu, ${updated} ürünün açıklaması güncellendi, ${kept} üründe değişiklik yoktu.${noDesc ? ` ${noDesc} ürünün açıklaması boş, yalnızca adı yazıldı.` : ""}${linked ? ` ${linked} ürüne Hepsiburada stok kodu eklendi.` : ""}`;
+  await Promise.all([loadProducts(), loadUnlinked()]); renderQuestions();
+  const msg = `${added} yeni ürün eklendi, ${filled} boş ürünün bilgisi dolduruldu, ${updated} ürünün açıklaması güncellendi, ${kept} üründe değişiklik yoktu.${noDesc ? ` ${noDesc} ürünün açıklaması boş, yalnızca adı yazıldı.` : ""}${linked ? ` ${linked} ürüne Hepsiburada stok kodu eklendi.` : ""}${skus ? ` İlanlardan ${skus} HB SKU tamamlandı.` : ""}${open ? ` ${open} Hepsiburada ilanı ürüne bağlanamadı; listesi bu sayfada.` : ""}`;
   toast(errs.length ? `${msg} Hata: ${errs.join(" · ")}` : msg, !!errs.length);
 };
 $("#csv").onchange = async (ev) => {
