@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-oAFl9pt94KQNpJcuHwRIDP+V36Gqn2cJ7kb1N+Hc1ro=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-aa2rKoKz7p+oDVypH4ICIivwe53z/rIOxy/EalSGMl8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -214,7 +214,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .prow .i{grid-column:2;color:var(--mute);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
 #pfilters{border-bottom:1px solid var(--line);margin-bottom:12px}
 #punlist{margin-top:12px}.urow{display:grid;grid-template-columns:1fr minmax(180px,280px) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.urow small{color:var(--mute)}.urow a{color:inherit;font-weight:500}#punlinked h3{display:block}
+.urow small{color:var(--mute)}.urow a{color:inherit;font-weight:500}.urow>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#punlinked h3{display:block}
 .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px;color:var(--mute);font-size:13px}
 .prow .acts,.erow .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .prow .acts{grid-column:3;grid-row:1 / span 2}
@@ -1130,7 +1130,7 @@ function renderUnlinked() {
   const list = state.productsAt ? unlinked.filter((u) => !known.has(u.hb_sku)) : [];
   const typed = new Map([...document.querySelectorAll("#punlist input")].map((x) => [x.dataset.sku, x.value]));
   $("#punlinked").hidden = !list.length; $("#puncount").textContent = list.length ? `(${list.length})` : "";
-  $("#punlist").innerHTML = list.slice(0, unshown).map((u) => `<div class="urow"><span><a href="https://www.hepsiburada.com/urun-p-${esc(encodeURIComponent(u.hb_sku))}" target="_blank" rel="noopener noreferrer">${esc(u.hb_sku)} ↗</a> <small>${u.merchant_sku && u.merchant_sku !== u.hb_sku ? `Stok kodu ${esc(u.merchant_sku)} · ` : ""}Stok ${Number(u.stock) || 0}</small></span><input type="text" autocomplete="off" data-sku="${esc(u.hb_sku)}" value="${esc(typed.get(u.hb_sku) || "")}" placeholder="Barkod ya da ürün kodu" aria-label="${esc(u.hb_sku)} için barkod ya da ürün kodu"><button class="btn alt sm" type="button" data-link="${esc(u.hb_sku)}">Bağla</button></div>`).join("")
+  $("#punlist").innerHTML = list.slice(0, unshown).map((u) => `<div class="urow"><span><a href="https://www.hepsiburada.com/urun-p-${esc(encodeURIComponent(u.hb_sku))}" target="_blank" rel="noopener noreferrer">${esc(u.hb_sku)} ↗</a><button class="btn alt sm" type="button" data-copy="${esc(u.hb_sku)}" aria-label="${esc(u.hb_sku)} kodunu kopyala">Kopyala</button><small>${u.merchant_sku && u.merchant_sku !== u.hb_sku ? `Stok kodu ${esc(u.merchant_sku)} · ` : ""}Stok ${Number(u.stock) || 0}</small></span><input type="text" autocomplete="off" data-sku="${esc(u.hb_sku)}" value="${esc(typed.get(u.hb_sku) || "")}" placeholder="Barkod ya da ürün kodu" aria-label="${esc(u.hb_sku)} için barkod ya da ürün kodu"><button class="btn alt sm" type="button" data-link="${esc(u.hb_sku)}">Bağla</button></div>`).join("")
     + (list.length > unshown ? `<div class="row"><button class="btn alt sm" type="button" data-more="1">Daha fazla göster</button></div>` : "");
 }
 async function linkListing(btn) {
@@ -1152,11 +1152,16 @@ async function linkListing(btn) {
   } catch (e) { toast(e.message, true); }
   btn.disabled = false;
 }
+async function copySku(sku) {
+  try { await navigator.clipboard.writeText(sku); toast(`${sku} kopyalandı.`); }
+  catch { toast("Kopyalanamadı. Kodu elle seçip kopyala.", true); }
+}
 $("#punlist").onclick = (ev) => {
+  if (ev.target.dataset.copy) copySku(ev.target.dataset.copy);
   if (ev.target.dataset.more) { unshown += 50; renderUnlinked(); }
   if (ev.target.dataset.link) linkListing(ev.target);
 };
-$("#punlist").onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.dataset.sku) linkListing(ev.target.closest(".urow").querySelector("button")); };
+$("#punlist").onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.dataset.sku) linkListing(ev.target.closest(".urow").querySelector("[data-link]")); };
 
 const PAGE = 20;
 let ppage = 0, pplat = "all";
