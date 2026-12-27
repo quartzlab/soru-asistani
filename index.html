@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-C0sH+ZggZU3Ym575yVDk5tN4Lo6mhcX9yQbv3vh73t8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-C0sH+ZggZU3Ym575yVDk5tN4Lo6mhcX9yQbv3vh73t8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -16,8 +16,20 @@ function applyTheme() {
   const dark = theme === "dark" || (theme !== "light" && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]').content = dark ? "#111113" : "#f3f3f5";
+  tintStatusBar();
+}
+// iPhone, saat ve pilin arkasındaki rengi theme-color'dan değil sayfadan alır ve yalnızca üst kenara sabit bir öğe
+// eklenince ya da kalkınca yeniler. Yoksa tema değişince eski renk kalır (gündüz temasında siyah şerit).
+function tintStatusBar() {
+  if (!document.body) return; // ilk açılışta rengi zaten kendisi okur
+  const el = document.createElement("div");
+  el.style.cssText = "position:fixed;top:0;left:0;right:0;height:16px;z-index:50;background:var(--bg);pointer-events:none";
+  document.body.append(el);
+  requestAnimationFrame(() => setTimeout(() => el.remove(), 300));
 }
 applyTheme();
+// Tema, uygulama arka plandayken değişmiş olabilir
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tintStatusBar(); });
 darkQuery.addEventListener("change", applyTheme);
 // Safari, viewport'taki yakınlaştırma yasağını yok sayar; dokunmatik cihazda iki parmak hareketi burada durdurulur.
 if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturestart", (e) => e.preventDefault());
