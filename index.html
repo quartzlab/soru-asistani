@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-vHlD9GrDjx5TIbfigQDDR3ILROU/M6FZ037anbquuoE=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-PwmnLEca3KUNG4os/xt/1Nxsw5Pqj2AeVEZjTRUDitU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -1210,10 +1210,18 @@ function productLinks(p) {
   return links.length ? `<div class="plinks"><span>Ürüne git:</span>${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l} ↗</a>`).join("")}</div>` : "";
 }
 
+// Arama büyük-küçük ve Türkçe harf farkına bakmaz, kelimelerin sırası da önemli değildir ("miami 1203", "MİAMİ POLO 1203"ü bulur)
+const searchText = (s) => String(s ?? "").toLocaleLowerCase("tr").replace(/[ığüşöç]/g, (c) => TR_ASCII[c]);
+const ptexts = new WeakMap();
+function productText(p) {
+  if (!ptexts.has(p)) ptexts.set(p, searchText([p.product_main_id, p.info, ...(p.hb_codes || []), ...(p.barcodes || [])].join(" ")));
+  return ptexts.get(p);
+}
+
 function renderProducts() {
-  const all = state.products, q = $("#psearch").value.trim().toLowerCase();
+  const all = state.products, q = searchText($("#psearch").value).split(/\s+/).filter(Boolean);
   $("#pcount").textContent = all.length;
-  const found = q ? all.filter((p) => [p.product_main_id, p.info, (p.hb_codes || []).join(" ")].some((v) => String(v ?? "").toLowerCase().includes(q))) : all;
+  const found = q.length ? all.filter((p) => { const t = productText(p); return q.every((w) => t.includes(w)); }) : all;
   const list = found.filter(onPlat[pplat]);
   $("#pfilters").hidden = !all.length;
   $("#pfilters").innerHTML = Object.entries({ all: "Tümü", ...PLAT }).map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${pplat === k}">${l}<span class="n">${found.filter(onPlat[k]).length}</span></button>`).join("");
