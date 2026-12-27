@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-vYvWcjeft9rNoqDKSlA6/P/ZKLSK+synR2Wlp3gIPWw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-Vc8rrk1AaHNOA+uFiUQgY+oxPoQxAJRfM5BHKMu0j/s=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -141,6 +141,7 @@ code{font-family:var(--mono);background:var(--chip);color:var(--mute);padding:1p
 .store .sn{font-weight:500}
 .store .sm-line{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
 .store .acts{display:flex;gap:6px;align-items:center}
+#tab-urunler:not(.canedit) .edit-only{display:none}
 .uperm{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:13px;font-weight:400;cursor:pointer}
 .uperm input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
 .newuser{margin-top:16px;padding:14px;border-radius:10px;background:var(--soft);max-width:460px;overflow-wrap:anywhere}
@@ -346,7 +347,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     <div class="brand"><span class="mark" aria-hidden="true"></span>Soru Asistanı</div>
     <nav class="nav" aria-label="Bölümler">
       <a href="#sorular" data-tab="sorular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg><span>Sorular</span><span class="badge" id="nav-badge" hidden>0</span></a>
-      <a href="#urunler" data-tab="urunler" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Ürünler</span></a>
+      <a href="#urunler" data-tab="urunler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Ürünler</span></a>
       <a href="#ayarlar" data-tab="ayarlar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ayarlar</span></a>
       <a href="#hesap" data-tab="hesap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Hesabım</span></a>
     </nav>
@@ -367,7 +368,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
     </section>
 
     <section id="tab-urunler" hidden>
-      <div class="page-head"><div><h2>Ürünler</h2></div><button class="btn" id="padd" type="button">Ürün ekle</button></div>
+      <div class="page-head"><div><h2>Ürünler</h2></div><button class="btn edit-only" id="padd" type="button">Ürün ekle</button></div>
       <div class="scroll">
       <p class="lead"><span id="pcount">0</span> ürün kayıtlı. Asistan ürün sorularını bu bilgilerle cevaplar. Bir ürünün bilgisini görmek için adına tıkla.</p>
       <div class="card" id="pform" hidden>
@@ -380,17 +381,17 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="row"><button class="btn" id="psave" type="button">Ürünü kaydet</button><button class="btn alt" id="pcancel" type="button">Vazgeç</button></div>
       </div>
 
-      <div class="card">
+      <div class="card edit-only">
         <h3>Mağazadan ürünleri çek</h3>
         <p class="hint">Trendyol ve Hepsiburada mağazalarındaki ürünlerin adını, açıklamasını ve eşleştirme kodlarını buraya aktarır. Kayıtlı açıklama mağazadaki güncel açıklamayla değişir. Hepsiburada ürünü ya da ilanı kayıtlı bir ürüne uyuyorsa stok kodu ve HB SKU'su o ürüne eklenir. Ürün sayısına göre bir iki dakika sürebilir.</p>
         <div class="row"><button class="btn alt" id="pimport" type="button">Mağazalardan ürünleri çek</button></div>
       </div>
-      <div class="card" id="punlinked" hidden>
+      <div class="card edit-only" id="punlinked" hidden>
         <h3>Ürüne bağlanmamış Hepsiburada ilanları <span class="n" id="puncount"></span></h3>
         <p class="hint">Bu ilanlar satışta, ama Hepsiburada adını ve barkodunu göndermediği için hangi ürün olduğu bilinmiyor. İlanın barkodunu ya da ürün kodunu yazıp bağla; soruları o ürünün bilgisiyle cevaplanır.</p>
         <div id="punlist"></div>
       </div>
-      <div class="card">
+      <div class="card edit-only">
         <h3>CSV ile ürün yükle</h3>
         <p class="hint">Sütunlar: <code>product_main_id</code> ve <code>info</code>; isteğe bağlı <code>hb_codes</code> (Hepsiburada stok kodları, virgülle ayrılmış). Aynı <code>product_main_id</code> tekrar yüklenirse güncellenir. Excel'den "CSV UTF-8" olarak kaydet.</p>
         <div class="row"><input id="csv" type="file" accept=".csv,text/csv"></div>
@@ -487,7 +488,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="card">
         <div class="s-info">
         <h3>Kullanıcılar</h3>
-        <p class="hint">Eklediğin kişi kullanıcı adı ve parolasıyla girer; soruları yanıtlar. Ürünler sekmesini yalnızca izin verirsen görür. Ayarları göremez ve değiştiremez. Parolasını unutursa buradan yenile.</p>
+        <p class="hint">Eklediğin kişi kullanıcı adı ve parolasıyla girer; soruları yanıtlar. Ürünleri görür, yalnızca izin verirsen çeker, ekler ve düzenler. Ayarları göremez ve değiştiremez. Parolasını unutursa buradan yenile.</p>
         </div>
         <div class="s-body">
         <div id="user-list"></div>
@@ -632,21 +633,22 @@ async function api(action, extra = {}) {
   return j;
 }
 
-// Yetki sunucudan gelen durumdan okunur. Ürün izni kapanan kullanıcının ekranında ürün bilgisi kalmaz.
+// Yetki sunucudan gelen durumdan okunur. Ürünleri herkes görür, yalnızca izinli olan değiştirir.
 function setRole() {
-  state.admin = state.st.role !== "member"; state.canProducts = state.admin || state.st.can_products === true;
-  if (state.canProducts) return;
-  state.products = []; state.productsAt = 0; unlinked = []; closeForm(); $("#plist").innerHTML = $("#punlist").innerHTML = "";
+  const had = state.canEdit;
+  state.admin = state.st.role !== "member"; state.canEdit = state.admin || state.st.can_edit_products === true;
+  $("#tab-urunler").classList.toggle("canedit", state.canEdit);
+  if (had === state.canEdit) return;
+  if (!state.canEdit) { closeForm(); unlinked = []; renderUnlinked(); }
+  if (state.productsAt) renderProducts();
 }
-// true: açık, false: kapalı, undefined: yetki henüz belli değil
-const tabAccess = (n) => ADMIN_TABS.includes(n) ? state.admin : n === "urunler" ? state.canProducts : true;
 
 function showTab() {
   let t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "sorular";
-  if (tabAccess(t) === false) t = "sorular";
-  $('[data-tab="ayarlar"]').hidden = !state.admin; $('[data-tab="urunler"]').hidden = !state.canProducts;
+  if (ADMIN_TABS.includes(t) && state.admin === false) t = "sorular";
+  $('[data-tab="ayarlar"]').hidden = !state.admin;
   TABS.forEach((n) => {
-    $("#tab-" + n).hidden = n !== t || !tabAccess(n); // yetki belli olana kadar görünmez
+    $("#tab-" + n).hidden = n !== t || (ADMIN_TABS.includes(n) && !state.admin); // yetki belli olana kadar ayarlar görünmez
     const a = document.querySelector(`[data-tab="${n}"]`);
     if (!a) return;
     if (n === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -657,7 +659,7 @@ function showTab() {
 // Aynı sekmede başka hesaba geçilince öncekinin yetkisi ve bilgileri kalmasın
 function resetUser(uid) {
   unlinked = []; $("#punlist").innerHTML = "";
-  Object.assign(state, { uid, st: null, admin: undefined, canProducts: undefined, qs: [], qsReady: false, products: [], productsAt: 0, examples: [], store: "all", edits: {}, asks: {} });
+  Object.assign(state, { uid, st: null, admin: undefined, canEdit: undefined, qs: [], qsReady: false, products: [], productsAt: 0, examples: [], store: "all", edits: {}, asks: {} });
   closeEx(); closeForm(); closeNewUser(); ["#qlist", "#plist", "#elist", "#user-list"].forEach((x) => ($(x).innerHTML = ""));
 }
 
@@ -711,7 +713,7 @@ async function refresh() {
   if (stale()) return;
   if (state.qsReady) renderQuestions(true);
   else if (!state.st) renderQuestions();
-  await Promise.all([...(state.canProducts ? [loadUnlinked(), loadProducts().then(() => { if (state.qsReady) renderQuestions(true); })] : []), ...(state.admin ? [loadExamples(), loadUsers()] : []), renderMfa(), renderPush()]);
+  await Promise.all([...(state.canEdit ? [loadUnlinked()] : []), loadProducts().then(() => { if (state.qsReady) renderQuestions(true); }), ...(state.admin ? [loadExamples(), loadUsers()] : []), renderMfa(), renderPush()]);
 }
 
 // Uygulama arka plandan öne gelince: önce sorular, sonra durum, ürünler yalnızca eskidiyse
@@ -724,11 +726,11 @@ async function resume() {
   const st = await api("status").catch(() => null);
   if (stale() || !st) return;
   if (st.approved === false) { await refresh(); return; }
-  const had = state.canProducts;
+  const had = state.canEdit;
   state.st = st; setRole(); saveStatus(); showTab(); renderStatus();
   if (state.qsReady) renderQuestions(true);
-  if (!had && state.canProducts) loadUnlinked();
-  if (state.canProducts && (!had || state.productsAt) && Date.now() - state.productsAt > PRODUCTS_STALE_MS) { await loadProducts(); if (!stale() && state.qsReady) renderQuestions(true); }
+  if (!had && state.canEdit) loadUnlinked();
+  if (state.productsAt && Date.now() - state.productsAt > PRODUCTS_STALE_MS) { await loadProducts(); if (!stale() && state.qsReady) renderQuestions(true); }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resume(); });
 
@@ -942,18 +944,15 @@ function skipHelp(q) {
   const missing = (q.error || "").includes("Ürün bilgisi bulunamadı");
   const sto = stores().find((s) => String(s.id) === String(q.store_id)), hbq = platOf(sto) === "hepsiburada";
   const code = String(q.product_main_id ?? ""), bare = code.replace(/^HK(?=\d{8,}$)/i, "");
-  if (!state.canProducts) return {
-    why: missing ? `<p class="note">Bu ürünün bilgisi kayıtlı değil. Soruyu elle yanıtlayabilir ya da ürünün eklenmesini yöneticiden isteyebilirsin.</p>` : "",
-    buttons: `<button class="btn alt sm" type="button" data-retry="${q.id}">Yeniden dene</button>`,
-  };
   const has = state.products.some((p) => p.product_main_id === code || (p.hb_codes || []).includes(code) || (hbq && ((p.barcodes || []).includes(code) || (p.barcodes || []).includes(bare))));
   let why = "";
   if (missing && q.product_main_id && !has && !state.productsAt) why = "Ürün listesi kontrol ediliyor…";
   else if (missing) why = !q.product_main_id ? `${PLAT[platOf(sto)]} bu soruya ürün kodu göndermedi, eşleştirilemedi.`
     : has ? `<code>${esc(q.product_main_id)}</code> artık Ürünler listesinde. Yeniden dene'ye basınca cevap hazırlanır.`
+    : !state.canEdit ? `<code>${esc(q.product_main_id)}</code> kodlu ürün Ürünler listesinde yok. Soruyu elle yanıtlayabilir ya da ürünün eklenmesini yöneticiden isteyebilirsin.`
     : hbq ? `<code>${esc(q.product_main_id)}</code> Hepsiburada stok kodu hiçbir üründe yok. Ürünler sayfasında "Mağazalardan ürünleri çek"e bas ya da ürünü düzenleyip bu kodu "Hepsiburada stok kodları" alanına ekle, sonra yeniden dene.`
     : `<code>${esc(q.product_main_id)}</code> kodlu ürün Ürünler listesinde yok. Ekleyip yeniden dene.`;
-  const add = missing && q.product_main_id && !has && state.productsAt ? `<button class="btn alt sm" type="button" data-addp="${esc(q.product_main_id)}" data-hb="${hbq ? 1 : ""}">${hbq ? "Kodu bir ürüne ekle" : "Ürünü ekle"}</button>` : "";
+  const add = state.canEdit && missing && q.product_main_id && !has && state.productsAt ? `<button class="btn alt sm" type="button" data-addp="${esc(q.product_main_id)}" data-hb="${hbq ? 1 : ""}">${hbq ? "Kodu bir ürüne ekle" : "Ürünü ekle"}</button>` : "";
   return { why: why ? `<p class="note">${why}</p>` : "", buttons: `${add}<button class="btn alt sm" type="button" data-retry="${q.id}">Yeniden dene</button>` };
 }
 
@@ -1204,11 +1203,11 @@ function renderProducts() {
   $("#pfilters").hidden = !all.length;
   $("#pfilters").innerHTML = Object.entries({ all: "Tümü", ...PLAT }).map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${pplat === k}">${l}<span class="n">${found.filter(onPlat[k]).length}</span></button>`).join("");
   const box = $("#plist");
-  if (!all.length) { box.innerHTML = `<div class="empty"><h3>Henüz ürün yok</h3><p>"Ürün ekle" ile elle ekle ya da CSV yükle. Asistan, ürünü burada bulamazsa soruyu cevaplamadan atlar.</p></div>`; return; }
+  if (!all.length) { box.innerHTML = `<div class="empty"><h3>Henüz ürün yok</h3><p>${state.canEdit ? `"Ürün ekle" ile elle ekle ya da CSV yükle. ` : ""}Asistan, ürünü burada bulamazsa soruyu cevaplamadan atlar.</p></div>`; return; }
   if (!list.length) { box.innerHTML = `<div class="empty"><h3>Eşleşen ürün yok</h3><p>Aramayı ya da pazaryeri filtresini değiştir.</p></div>`; return; }
   const pages = Math.ceil(list.length / PAGE);
   ppage = Math.min(ppage, pages - 1);
-  box.innerHTML = `<div class="plist">${list.slice(ppage * PAGE, (ppage + 1) * PAGE).map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><button class="pname" type="button" aria-expanded="false" data-open="${esc(p.product_main_id)}">${esc(productName(p))}</button><span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span></div>`).join("")}</div>${pages > 1 ? `<div class="pager"><button class="btn alt sm" type="button" data-page="-1"${ppage ? "" : " disabled"}>Önceki</button><span>Sayfa ${ppage + 1} / ${pages}</span><button class="btn alt sm" type="button" data-page="1"${ppage + 1 < pages ? "" : " disabled"}>Sonraki</button></div>` : ""}`;
+  box.innerHTML = `<div class="plist">${list.slice(ppage * PAGE, (ppage + 1) * PAGE).map((p) => `<div class="prow"><code>${esc(p.product_main_id)}</code><button class="pname" type="button" aria-expanded="false" data-open="${esc(p.product_main_id)}">${esc(productName(p))}</button>${state.canEdit ? `<span class="acts"><button class="btn alt sm" type="button" data-edit="${esc(p.product_main_id)}">Düzenle</button><button class="btn alt sm" type="button" data-del="${esc(p.product_main_id)}">Sil</button></span>` : ""}</div>`).join("")}</div>${pages > 1 ? `<div class="pager"><button class="btn alt sm" type="button" data-page="-1"${ppage ? "" : " disabled"}>Önceki</button><span>Sayfa ${ppage + 1} / ${pages}</span><button class="btn alt sm" type="button" data-page="1"${ppage + 1 < pages ? "" : " disabled"}>Sonraki</button></div>` : ""}`;
 }
 $("#psearch").oninput = () => { ppage = 0; renderProducts(); };
 $("#pfilters").onclick = (ev) => {
@@ -1465,7 +1464,7 @@ async function loadUsers() {
   try {
     const { users } = await api("list_users");
     box.innerHTML = users.length ? `<div class="stores">${users.map((u) => `<div class="store">
-      <div><span class="sn">${esc(u.username)}</span><span class="sm-line">${u.last_sign_in_at ? `Son giriş: ${fmtDate(u.last_sign_in_at)}` : "Henüz giriş yapmadı"}</span><label class="uperm"><input type="checkbox" data-uprod="${esc(u.id)}"${u.can_products ? " checked" : ""}>Ürünler sekmesini görsün</label></div>
+      <div><span class="sn">${esc(u.username)}</span><span class="sm-line">${u.last_sign_in_at ? `Son giriş: ${fmtDate(u.last_sign_in_at)}` : "Henüz giriş yapmadı"}</span><label class="uperm"><input type="checkbox" data-uprod="${esc(u.id)}"${u.can_edit_products ? " checked" : ""}>Ürünleri düzenleyebilsin</label></div>
       <span class="acts"><button class="btn alt sm" type="button" data-ureset="${esc(u.id)}">Parolayı yenile</button><button class="btn alt sm" type="button" data-udel="${esc(u.id)}">Sil</button></span>
     </div>`).join("")}</div>` : `<p class="note" style="margin-top:0">Henüz kullanıcı eklenmedi.</p>`;
   } catch (e) { box.innerHTML = `<p class="note err" style="margin-top:0">Kullanıcılar alınamadı: ${esc(e.message)}</p>`; }
@@ -1490,7 +1489,7 @@ $("#un-copy").onclick = async () => {
 $("#user-list").onchange = async (ev) => {
   const t = ev.target; if (!t.dataset.uprod) return;
   t.disabled = true;
-  try { await api("set_user_products", { user_id: t.dataset.uprod, value: t.checked }); toast(t.checked ? "Ürünler sekmesi açıldı." : "Ürünler sekmesi kapatıldı."); }
+  try { await api("set_user_product_edit", { user_id: t.dataset.uprod, value: t.checked }); toast(t.checked ? "Ürün düzenleme izni açıldı." : "Ürün düzenleme izni kapatıldı."); }
   catch (e) { t.checked = !t.checked; toast(e.message, true); }
   t.disabled = false;
 };
