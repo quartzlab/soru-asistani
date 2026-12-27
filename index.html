@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-7pKr/n8szAeCjIPUmacrnoy4xok48RKFqfMGntSBbm8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-3LS8x/0dLMJwjOHgqPjfTIhyCR4+q4cT3X3L7c3/p9o=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -515,7 +515,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
       <div class="card">
         <div class="s-info">
         <h3>Otomatik gönderim</h3>
-        <p class="hint">Açtığın türdeki yeni cevaplar onayın olmadan müşteriye gider. Kapalı türler Sorular ekranında onayını bekler. Bilgi bulunamayan sorular her zaman sana kalır.</p>
+        <p class="hint">Açtığın türdeki yeni cevaplar onayın olmadan müşteriye gider. Kapalı türler Sorular ekranında onayını bekler. Sipariş ricaları ve bilgi bulunamayan sorular her zaman sana kalır.</p>
         </div>
         <div class="s-body" id="auto-kinds">
         <label class="switch"><input type="checkbox" data-kind="kesin" role="switch"><span>Kesin cevaplar<small>Cevap ürün bilgisinde, ölçü hesabında ya da örneklerinde var.</small></span></label>
@@ -1043,6 +1043,7 @@ function productUrl(q) {
 // Kesin olmayan taslaklarda satıcıyı uyaran etiket ve dayanak
 function kindNote(q) {
   if (q.ai_kind === "siparis") return `<div class="kind"><span class="pill pending_review">Sipariş numarası isteniyor</span></div>`;
+  if (q.ai_kind === "rica") return `<div class="kind"><span class="pill pending_review">Sipariş ricası, kontrol et</span><p class="note">Bu cevap müşteriye söz veriyor. Göndermeden önce siparişe bak.</p></div>`;
   if (q.ai_kind !== "cikarim") return "";
   return `<div class="kind"><span class="pill pending_review">Çıkarım, kontrol et</span>${q.ai_note ? `<p class="note">${esc(q.ai_note)}</p>` : ""}</div>`;
 }
