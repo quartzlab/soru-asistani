@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H4smpem+SXB9iSTkgNuEXtJh8pDhtqJ0wYz4Rznfpv8=' 'sha256-PwmnLEca3KUNG4os/xt/1Nxsw5Pqj2AeVEZjTRUDitU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-O4SggtC5VhnwEzaFnZTk/IqA0sRSUq+ipheD3J2yXA0=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -16,8 +16,20 @@ function applyTheme() {
   const dark = theme === "dark" || (theme !== "light" && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]').content = dark ? "#111113" : "#f3f3f5";
+  tintStatusBar();
+}
+// iPhone, saat ve pilin arkasındaki rengi theme-color'dan değil sayfadan alır ve yalnızca üst kenara sabit bir öğe
+// eklenince ya da kalkınca yeniler. Yoksa tema değişince eski renk kalır (gündüz temasında siyah şerit).
+function tintStatusBar() {
+  if (!document.body) return; // ilk açılışta rengi zaten kendisi okur
+  const el = document.createElement("div");
+  el.style.cssText = "position:fixed;top:0;left:0;right:0;height:16px;z-index:50;background:var(--bg);pointer-events:none";
+  document.body.append(el);
+  requestAnimationFrame(() => setTimeout(() => el.remove(), 300));
 }
 applyTheme();
+// Tema, uygulama arka plandayken değişmiş olabilir
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tintStatusBar(); });
 darkQuery.addEventListener("change", applyTheme);
 // Safari, viewport'taki yakınlaştırma yasağını yok sayar; dokunmatik cihazda iki parmak hareketi burada durdurulur.
 if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturestart", (e) => e.preventDefault());
@@ -31,8 +43,8 @@ if (matchMedia("(pointer:coarse)").matches) document.addEventListener("gesturest
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Manrope:wght@600..700&family=Source+Code+Pro:wght@400..500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3f3f5;--panel:#fff;--sunk:#f8f8f9;--ink:#1f1f23;--mute:#5f6068;--faint:#8b8c94;--line:#e2e2e6;--chip:#ececef;--accent:#1f1f23;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#ececef;--warn:#7d5a00;--warn-bg:#fff3c9;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#13703c;--ok-bg:#def3e6;--plat:#fff;--plat-ink:#1f1f23;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif}
-:root[data-theme=dark]{color-scheme:dark;--bg:#111113;--panel:#1a1a1d;--sunk:#222226;--ink:#ececef;--mute:#a3a4ac;--faint:#777881;--line:#303035;--chip:#2a2a2f;--accent:#ececef;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#2a2a2f;--warn:#f2cf63;--warn-bg:#352c0c;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#63cf8f;--ok-bg:#15301f;--plat:#2a2a2f;--plat-ink:#ececef}
+:root{color-scheme:light;--bg:#f3f3f5;--panel:#fff;--sunk:#f8f8f9;--ink:#1f1f23;--mute:#5f6068;--faint:#8b8c94;--line:#e2e2e6;--chip:#ececef;--accent:#1f1f23;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#ececef;--warn:#7d5a00;--warn-bg:#fff3c9;--bad:#b3261e;--bad-bg:#fbe8e6;--ok:#13703c;--ok-bg:#def3e6;--plat:#fff;--plat-ink:#1f1f23;--mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;--head:"Manrope","Inter",system-ui,sans-serif;--glass:rgba(255,255,255,.68);--glass-edge:rgba(255,255,255,.85);--glass-line:rgba(0,0,0,.08);--glass-on:rgba(0,0,0,.08);--glass-shadow:0 8px 28px rgba(0,0,0,.16);--veil:rgba(243,243,245,.88);--seg-on:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111113;--panel:#1a1a1d;--sunk:#222226;--ink:#ececef;--mute:#a3a4ac;--faint:#777881;--line:#303035;--chip:#2a2a2f;--accent:#ececef;--brand-ink:#2a1000;--brand:#f27a1a;--soft:#2a2a2f;--warn:#f2cf63;--warn-bg:#352c0c;--bad:#ff8b7e;--bad-bg:#3a1c19;--ok:#63cf8f;--ok-bg:#15301f;--plat:#2a2a2f;--plat-ink:#ececef;--glass:rgba(34,34,39,.78);--glass-edge:rgba(255,255,255,.2);--glass-line:rgba(255,255,255,.1);--glass-on:rgba(255,255,255,.11);--glass-shadow:0 8px 28px rgba(0,0,0,.5);--veil:rgba(17,17,19,.86);--seg-on:#5a5a63}
 *{box-sizing:border-box}
 /* telefonda uygulama gibi sabit ölçü: kaydırma serbest, parmakla yakınlaştırma kapalı */
 html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
@@ -253,26 +265,45 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 #toast.err{background:var(--bad);color:#fff}
 
 @media (max-width:760px){
-  /* sayfanın kendisi kaymaz: başlık üstte, menü altta durur, yalnızca aradaki .scroll kayar */
+  /* sayfanın kendisi kaymaz, yalnızca .scroll kayar. Başlık ve cam menü onun üstünde durur ki içerik altlarından geçsin;
+     başlığın yüksekliği --head ile betikten gelir. Kartlar bilerek opak: cam yalnızca menü ve başlıkta. */
   body:has(#app:not([hidden])){overflow:hidden}
-  .shell{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0}
+  .shell{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0;padding-top:0;--bar:max(12px,calc(env(safe-area-inset-bottom) - 13px))}
   main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
-  main > section{flex:1;min-height:0;display:flex;flex-direction:column}
-  .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 24px}
+  main > section{flex:1;min-height:0;position:relative}
+  .scroll{--top:calc(var(--head,120px) + 8px);--end:calc(var(--bar) + 84px);position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--top) 14px var(--end);scroll-padding:var(--top) 0 var(--end)}
   /* env() değerleri yalnızca viewport-fit=cover ile dolar; menü iPhone'un alt çizgisinin üstünde kalır */
-  .rail{position:static;order:1;flex:none;height:auto;flex-direction:row;padding:6px 6px max(6px,calc(env(safe-area-inset-bottom) - 9px));border-right:0;border-top:1px solid var(--line);gap:0}
+  .rail{position:absolute;top:auto;left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));bottom:var(--bar);z-index:3;height:auto;flex-direction:row;padding:4px;gap:0;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow)}
   .brand,.who{display:none}
   .only-mobile{display:block}
   .nav{flex-direction:row;flex:1;justify-content:space-around;gap:0}
-  .nav a{flex:1;flex-direction:column;gap:3px;padding:7px 4px;font-size:12px;position:relative}
+  .nav a{flex:1;flex-direction:column;gap:3px;padding:7px 4px 6px;border-radius:999px;font-size:12px;color:var(--ink);position:relative}
+  .nav a:hover{background:none}
+  .nav a[aria-current=page],.nav a.parent-active{background:var(--glass-on);color:var(--ink);font-weight:600}
+  .nav a svg{width:20px;height:20px}
   .nav a span:first-of-type{flex:none}
   .navtoggle,.subnav{display:none!important}
   .navgroup{flex:1;display:flex}
   .navgroup > a{padding-right:4px}
-  .nav a.parent-active{background:var(--soft);color:var(--accent)}
   .only-mobile-inline{display:inline-flex}
   .nav a .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;line-height:17px;font-size:11px;padding:0 5px}
-  .page-head,.page-head:has(+ .scroll > .lead){flex:none;align-items:center;gap:10px 16px;margin:0;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .page-head,.page-head:has(+ .scroll > .lead){position:absolute;inset:0 0 auto;z-index:2;align-items:center;gap:10px 16px;margin:0;padding:calc(12px + env(safe-area-inset-top)) 16px 14px}
+  .page-head::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;background:var(--veil);-webkit-backdrop-filter:blur(8px) saturate(160%);backdrop-filter:blur(8px) saturate(160%);-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+  .page-head .btn.alt{background:var(--glass);border-color:var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-edge)}
+  .btn,.btn.sm{border-radius:999px}
+  .btn{padding:8px 16px}
+  .btn.sm{padding:6px 12px}
+  .card,.thread,.plist,.empty{border-radius:22px}
+  .gate-card{border-radius:28px}
+  .pimg,.ask,.newuser,.banner,.stores{border-radius:14px}
+  .chat p{border-radius:18px}
+  input[type=text],input[type=email],input[type=password],input[type=search],textarea,select{border-radius:14px}
+  input[type=search]{border-radius:999px;padding-inline:16px}
+  .seg{gap:2px;padding:3px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass-on)}
+  .seg button{flex:1 0 auto;justify-content:center;padding:7px 12px;border:0;border-radius:999px;color:var(--ink)}
+  .seg button[aria-pressed=true]{background:var(--seg-on);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .seg button[aria-pressed=true] .n{background:var(--brand);color:var(--brand-ink)}
+  #pfilters{border-bottom:1px solid var(--glass-line)}
   .lead{margin:0 0 16px}
   .page-head h2{font-size:20px}
   .qhead{padding:8px 14px}
@@ -282,13 +313,15 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
   .prod .pname{-webkit-line-clamp:2}
   .prod .golink{justify-self:start;padding:6px 0 2px}
   .talk{padding:14px}
-  #store-filter{border-bottom:0;touch-action:pan-x;overscroll-behavior:none}
-  .page-head:has(#store-filter:not([hidden])){padding-bottom:0}
+  #store-filter{border-bottom:1px solid var(--glass-line);touch-action:pan-x;overscroll-behavior:none}
   .urow{grid-template-columns:1fr auto}.urow>span{grid-column:1/-1}
   .prow{grid-template-columns:1fr}.prow .i,.prow .plinks,.prow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
   .erow{grid-template-columns:1fr}.erow .acts{grid-column:1;grid-row:auto;justify-content:flex-start}
-  #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(92px + env(safe-area-inset-bottom));border-radius:22px}
 }
+/* bulanıklık yoksa ya da kullanıcı saydamlığı azalttıysa düz zemin */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root,:root[data-theme=dark]{--glass:var(--panel);--veil:var(--bg)}}
+@media (prefers-reduced-transparency:reduce){:root,:root[data-theme=dark]{--glass:var(--panel);--veil:var(--bg)}}
 /* iPhone, yazısı 16px'ten küçük kutuya dokununca sayfayı kendiliğinden yakınlaştırır */
 @media (max-width:760px),(pointer:coarse){
   input[type=text],input[type=email],input[type=password],input[type=search],textarea,select{font-size:16px}
@@ -481,10 +514,13 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 
       <div class="card">
         <div class="s-info">
-        <h3>Gönderim</h3>
+        <h3>Otomatik gönderim</h3>
+        <p class="hint">Açtığın türdeki yeni cevaplar onayın olmadan müşteriye gider. Kapalı türler Sorular ekranında onayını bekler. Sipariş ricaları ve bilgi bulunamayan sorular her zaman sana kalır.</p>
         </div>
-        <div class="s-body">
-        <label class="switch"><input type="checkbox" id="auto" role="switch"><span>Uygun cevapları onay beklemeden gönder<small>Kapalıyken her cevap senin onayını bekler. Açıkken kontrolden geçen cevaplar doğrudan müşteriye gider.</small></span></label>
+        <div class="s-body" id="auto-kinds">
+        <label class="switch"><input type="checkbox" data-kind="kesin" role="switch"><span>Kesin cevaplar<small>Cevap ürün bilgisinde, ölçü hesabında ya da örneklerinde var.</small></span></label>
+        <label class="switch"><input type="checkbox" data-kind="cikarim" role="switch"><span>Çıkarım cevapları<small>Yapay zekâ mantık yürütür, hata payı en yüksek tür budur. Sorunun yalnızca bir kısmını cevaplamış da olabilir.</small></span></label>
+        <label class="switch"><input type="checkbox" data-kind="siparis" role="switch"><span>Sipariş ve şikâyet cevapları<small>Müşteriden sipariş numarasını ister.</small></span></label>
         </div>
       </div>
 
@@ -525,6 +561,11 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
         <div class="s-body">
         <p class="note" id="push-note" hidden></p>
         <div class="row"><button class="btn" id="push-toggle" type="button" hidden>Bildirimleri aç</button></div>
+        <div id="remind-row" hidden>
+          <label for="remind">Soru cevaplanmamışsa ne sıklıkla yeniden bildirim göndersin?</label>
+          <select id="remind"><option value="0">Yeniden gönderme</option><option value="5">5 dakikada bir</option><option value="15">15 dakikada bir</option><option value="30">30 dakikada bir</option><option value="60">Saatte bir</option><option value="120">2 saatte bir</option><option value="240">4 saatte bir</option></select>
+          <p class="hint">Bildirimi açtığın bütün cihazlarında geçerlidir. Bekleyen sorular tek bildirimde toplanır.</p>
+        </div>
         </div>
       </div>
 
@@ -623,6 +664,31 @@ function toast(msg, isErr) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 5000);
 }
 
+// Ekranda görünen hata metni. Sunucumuzun ve bu sayfanın hataları (new Error) zaten Türkçedir ve aynen geçer;
+// tarayıcının, giriş servisinin ve veritabanının İngilizce hataları Türkçe karşılığıyla değişir.
+const ERR_CODES = {
+  invalid_credentials: "Kullanıcı adı, e-posta ya da parola hatalı.",
+  email_not_confirmed: "E-posta adresin henüz doğrulanmamış. Gelen kutundaki bağlantıya bas.",
+  user_banned: "Bu hesap kapatılmış.",
+  session_not_found: "Oturumun sona ermiş. Çıkış yapıp yeniden gir.",
+  42501: "Bu işlem için yetkin yok.",
+  23505: "Bu kayıt zaten var.",
+  23514: "Yazılan metin çok uzun ya da geçersiz.",
+  PGRST301: "Oturumun sona ermiş. Çıkış yapıp yeniden gir.",
+};
+function errText(e) {
+  const m = String(e?.message ?? ""), code = e?.code;
+  if (e instanceof Error && e.name === "Error" && !code) return m;
+  console.warn(e);
+  if (ERR_CODES[code]) return ERR_CODES[code];
+  if (/invalid login credentials/i.test(m)) return ERR_CODES.invalid_credentials;
+  if (/email not confirmed/i.test(m)) return ERR_CODES.email_not_confirmed;
+  if (/rate limit|too many/i.test(m) || e?.status === 429) return "Çok fazla deneme yapıldı, biraz sonra tekrar dene.";
+  if (/jwt|session/i.test(m)) return ERR_CODES.session_not_found;
+  if (!navigator.onLine || /failed to fetch|load failed|networkerror|network (request|connection)|connection was lost/i.test(m)) return "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.";
+  return "Beklenmeyen bir hata oluştu, tekrar dene.";
+}
+
 async function api(action, extra = {}) {
   const { data: { session } } = await sb.auth.getSession();
   const r = await fetch(`${SUPABASE_URL}/functions/v1/account`, {
@@ -645,6 +711,10 @@ function setRole() {
   if (!state.canEdit) { closeForm(); unlinked = []; renderUnlinked(); }
   if (state.productsAt) renderProducts();
 }
+
+// Telefonda içerik başlığın altından geçer; ilk satır başlığın arkasında kalmasın
+const headSize = new ResizeObserver((list) => list.forEach(({ target: h }) => h.offsetHeight && h.parentElement.style.setProperty("--head", `${h.offsetHeight}px`)));
+document.querySelectorAll(".page-head").forEach((h) => headSize.observe(h));
 
 function showTab() {
   let t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "sorular";
@@ -704,7 +774,7 @@ async function refresh() {
   showTab();
   // Sorular durumu ve ürünleri beklemez; binlerce ürün ancak sorular ekrana geldikten sonra çekilir
   const questions = loadQuestions(true);
-  try { state.st = await api("status"); } catch (e) { if (!stale()) toast(e.message, true); }
+  try { state.st = await api("status"); } catch (e) { if (!stale()) toast(errText(e), true); }
   if (stale()) return;
   saveStatus();
   const waiting = !!state.st && state.st.approved === false;
@@ -746,9 +816,10 @@ function renderStatus() {
   $("#ty-pill").className = "pill " + (conn.length ? "ok" : "warn");
   $("#ai-pill").textContent = st && st.has_anthropic_key ? "Kayıtlı" : "Eksik";
   $("#ai-pill").className = "pill " + (st && st.has_anthropic_key ? "ok" : "warn");
-  $("#auto").checked = !!(st && st.auto_send);
+  document.querySelectorAll("#auto-kinds input").forEach((i) => { i.checked = !!st?.auto_kinds?.includes(i.dataset.kind); });
   const iv = (st && st.check_interval_min) || 15;
   $("#interval").value = String(iv);
+  $("#remind-row").hidden = st?.remind_interval_min == null; $("#remind").value = String(st?.remind_interval_min);
   const errs = multiStore()
     ? list.filter((s) => s.last_error).map((s) => (list.length > 1 ? `${storeName(s)}: ` : "") + s.last_error)
     : st && st.last_error ? [st.last_error] : [];
@@ -846,7 +917,7 @@ $("#store-list").onclick = async (ev) => {
       await api("delete_store", { store_id: t.dataset.sdel });
       if (String(editingStore) === t.dataset.sdel) closeStoreForm();
       toast("Mağaza silindi."); await refresh();
-    } catch (e) { toast(e.message, true); t.disabled = false; }
+    } catch (e) { toast(errText(e), true); t.disabled = false; }
   }
 };
 
@@ -880,11 +951,12 @@ async function loadQuestions(quiet = false) {
     state.qsReady = true;
   } catch (e) {
     if (uid !== state.uid) return;
-    toast(e.message, true);
+    toast(errText(e), true);
     if (!state.qsReady) $("#qlist").innerHTML = `<div class="empty"><h3>Sorular alınamadı</h3><p style="margin-bottom:0">Bağlantını kontrol edip uygulamayı yeniden aç.</p></div>`;
     return;
   }
   if (state.st) renderQuestions(quiet); // ilk açılışta mağaza adları gelince çizilir
+  closeAnswered().catch(() => {});
 }
 
 function fmtDate(s) { return s ? new Date(s).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
@@ -972,6 +1044,7 @@ function productUrl(q) {
 // Kesin olmayan taslaklarda satıcıyı uyaran etiket ve dayanak
 function kindNote(q) {
   if (q.ai_kind === "siparis") return `<div class="kind"><span class="pill pending_review">Sipariş numarası isteniyor</span></div>`;
+  if (q.ai_kind === "rica") return `<div class="kind"><span class="pill pending_review">Sipariş ricası, kontrol et</span><p class="note">Bu cevap müşteriye söz veriyor. Göndermeden önce siparişe bak.</p></div>`;
   if (q.ai_kind !== "cikarim") return "";
   return `<div class="kind"><span class="pill pending_review">Çıkarım, kontrol et</span>${q.ai_note ? `<p class="note">${esc(q.ai_note)}</p>` : ""}</div>`;
 }
@@ -1036,7 +1109,7 @@ async function sendAsk(id) {
   try {
     const r = await api("ask", { id: Number(id), text: q, history: a.turns.slice(-6).map((t) => ({ q: t.q, a: t.draft ? `${t.a}\n\nMüşteriye önerdiğim cevap: ${t.draft}` : t.a })) });
     a.turns.push({ q, a: r.answer, draft: r.draft });
-  } catch (e) { a.err = e.message; a.text ||= q; }
+  } catch (e) { a.err = errText(e); a.text ||= q; }
   a.busy = ""; renderAsk(id);
 }
 $("#qlist").onkeydown = (ev) => {
@@ -1100,9 +1173,9 @@ $("#qlist").onclick = async (ev) => {
       const a = await api("retry", { id: Number(t.dataset.retry) });
       if (a.already_answered) { toast(ALREADY); await loadQuestions(); return; }
       try { const r = await api("check_now"); toast(r.processed ? "Soru yeniden işlendi." : "Soru yeniden kontrol edildi."); }
-      catch (e) { toast(`Soru kuyruğa alındı (${e.message}). Sonraki kontrolde işlenecek.`, true); }
+      catch (e) { toast(`Soru kuyruğa alındı (${errText(e).replace(/\.$/, "")}). Sonraki kontrolde işlenecek.`, true); }
       state.st = await api("status"); renderStatus(); await loadQuestions();
-    } catch (e) { toast(e.message, true); await loadQuestions(); t.disabled = false; t.textContent = "Yeniden dene"; }
+    } catch (e) { toast(errText(e), true); await loadQuestions(); t.disabled = false; t.textContent = "Yeniden dene"; }
     return;
   }
   const id = t.dataset.send; if (!id) return;
@@ -1114,7 +1187,7 @@ $("#qlist").onclick = async (ev) => {
     const r = await api("approve", { id: Number(id), text: ta.value });
     delete state.edits[id];
     toast(r.already_answered ? ALREADY : "Cevap gönderildi."); await loadQuestions();
-  } catch (e) { msg.textContent = e.message; msg.hidden = false; t.disabled = false; t.textContent = label; }
+  } catch (e) { msg.textContent = errText(e); msg.hidden = false; t.disabled = false; t.textContent = label; }
 };
 
 $("#check-now").onclick = async (ev) => {
@@ -1123,7 +1196,7 @@ $("#check-now").onclick = async (ev) => {
     const r = await api("check_now");
     toast(r.processed ? `${r.processed} yeni soru işlendi.` : "Yeni soru yok.");
     state.st = await api("status"); renderStatus(); await loadQuestions();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false; b.textContent = "Şimdi kontrol et";
 };
 
@@ -1132,7 +1205,7 @@ async function loadProducts() {
   const all = [];
   for (let from = 0; ; from += 500) {
     const { data, error } = await sb.from("products").select("product_main_id,info,hb_codes,barcodes,ty_url").order("product_main_id").range(from, from + 499);
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     all.push(...data);
     if (data.length < 500) break;
   }
@@ -1169,7 +1242,7 @@ async function linkListing(btn) {
     p.hb_codes = hb_codes;
     toast(`${u.hb_sku} bağlandı: ${productName(p)}`);
     renderProducts(); renderUnlinked(); renderQuestions();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   btn.disabled = false;
 }
 async function copySku(sku) {
@@ -1269,7 +1342,7 @@ $("#plist").onclick = async (ev) => {
       return;
     }
     const { error } = await sb.from("products").delete().eq("product_main_id", t.dataset.del);
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     toast("Ürün silindi."); await loadProducts(); renderQuestions();
   }
 };
@@ -1299,7 +1372,7 @@ $("#psave").onclick = async (ev) => {
     toast(had ? "Ürün güncellendi." : "Ürün eklendi.");
     closeForm();
     await loadProducts(); renderQuestions();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 
@@ -1335,7 +1408,7 @@ $("#pimport").onclick = async (ev) => {
         cursor = r.next;
       }
     }
-    catch (e) { errs.push(`${storeName(s)}: ${e.message}`); }
+    catch (e) { errs.push(`${storeName(s)}: ${errText(e)}`); }
   }
   btn.disabled = false; btn.textContent = "Mağazalardan ürünleri çek";
   await Promise.all([loadProducts(), loadUnlinked()]); renderQuestions();
@@ -1357,12 +1430,16 @@ $("#csv").onchange = async (ev) => {
       .filter((o) => o.product_main_id && o.info)
       .map((o) => ({ user_id: state.st?.owner_id ?? session.user.id, product_main_id: o.product_main_id, info: o.info, ...(h.includes("hb_codes") ? { hb_codes: parseCodes(o.hb_codes) } : {}) }));
     if (!recs.length) throw new Error("Geçerli satır bulunamadı");
+    // Aynı kod iki kez gelirse veritabanı o parçanın tamamını reddeder: yüklemeden önce söylenir
+    const seen = new Set(), dup = new Set();
+    for (const { product_main_id: k } of recs) (seen.has(k) ? dup : seen).add(k);
+    if (dup.size) throw new Error(`Dosyada aynı ürün kodu birden çok kez var: ${[...dup].slice(0, 5).join(", ")}${dup.size > 5 ? ` ve ${dup.size - 5} kod daha` : ""}. Tekrarları silip yeniden yükle; hiçbir ürün yüklenmedi.`);
     for (let i = 0; i < recs.length; i += 200) {
       const { error } = await sb.from("products").upsert(recs.slice(i, i + 200), { onConflict: "user_id,product_main_id" });
       if (error) throw error;
     }
     toast(`${recs.length} ürün yüklendi.`); await loadProducts();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   ev.target.value = "";
 };
 
@@ -1372,7 +1449,7 @@ async function loadExamples() {
   const all = [];
   for (let from = 0; ; from += 500) {
     const { data, error } = await sb.from("examples").select("id,question,answer,store_ids").order("created_at", { ascending: false }).order("id").range(from, from + 499);
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     all.push(...data);
     if (data.length < 500) break;
   }
@@ -1420,7 +1497,7 @@ $("#esave").onclick = async (ev) => {
     if (error) throw error;
     toast(editingEx ? "Örnek güncellendi." : "Örnek eklendi.");
     closeEx(); await loadExamples();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 $("#elist").onclick = async (ev) => {
@@ -1437,7 +1514,7 @@ $("#elist").onclick = async (ev) => {
       return;
     }
     const { error } = await sb.from("examples").delete().eq("id", Number(t.dataset.edel));
-    if (error) { toast(error.message, true); return; }
+    if (error) { toast(errText(error), true); return; }
     toast("Örnek silindi."); await loadExamples();
   }
 };
@@ -1460,7 +1537,7 @@ $("#save-cred").onclick = async (ev) => {
     closeStoreForm();
     toast(isNew ? "Mağaza doğrulandı ve eklendi." : "Mağaza bağlantısı doğrulandı ve güncellendi."); await refresh();
     b.textContent = "Bağlantıyı kaydet";
-  } catch (e) { toast(e.message, true); b.textContent = label; }
+  } catch (e) { toast(errText(e), true); b.textContent = label; }
   b.disabled = false;
 };
 $("#save-claude").onclick = async (ev) => {
@@ -1468,18 +1545,35 @@ $("#save-claude").onclick = async (ev) => {
   try {
     await api("save_anthropic_key", { api_key: $("#claudekey").value });
     $("#claudekey").value = ""; toast("Anthropic anahtarı doğrulandı ve kaydedildi."); await refresh();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false; b.textContent = "Anahtarı kaydet";
 };
 $("#interval").onchange = (e) => {
   const v = Number(e.target.value);
   api("set_interval", { value: v })
     .then(() => { state.st.check_interval_min = v; renderStatus(); toast("Kontrol sıklığı kaydedildi."); })
-    .catch((x) => { toast(x.message, true); renderStatus(); });
+    .catch((x) => { toast(errText(x), true); renderStatus(); });
 };
-$("#auto").onchange = (e) => api("set_auto_send", { value: e.target.checked })
-  .then(() => toast(e.target.checked ? "Otomatik gönderim açıldı." : "Otomatik gönderim kapatıldı."))
-  .catch((x) => { e.target.checked = !e.target.checked; toast(x.message, true); });
+$("#remind").onchange = (e) => {
+  const v = Number(e.target.value);
+  api("set_remind_interval", { value: v })
+    .then(() => { state.st.remind_interval_min = v; saveStatus(); renderStatus(); toast(v ? "Hatırlatma sıklığı kaydedildi." : "Hatırlatma kapatıldı."); })
+    .catch((x) => { toast(errText(x), true); renderStatus(); });
+};
+const KIND_NAMES = { kesin: "Kesin cevaplar", cikarim: "Çıkarım cevapları", siparis: "Sipariş ve şikâyet cevapları" };
+$("#auto-kinds").onchange = async (e) => {
+  const inputs = [...document.querySelectorAll("#auto-kinds input")], { kind } = e.target.dataset, on = e.target.checked;
+  const value = inputs.filter((i) => i.checked).map((i) => i.dataset.kind);
+  // Seçimin tamamı kaydedilir: kayıt bitmeden ikinci değişiklik yapılamaz
+  inputs.forEach((i) => { i.disabled = true; });
+  try {
+    await api("set_auto_kinds", { value });
+    state.st.auto_kinds = value; saveStatus();
+    toast(`${KIND_NAMES[kind]} ${on ? "artık otomatik gönderilecek." : "artık onayını bekleyecek."}`);
+  } catch (x) { toast(errText(x), true); }
+  inputs.forEach((i) => { i.disabled = false; });
+  renderStatus();
+};
 
 // ---------- Kullanıcılar ----------
 async function loadUsers() {
@@ -1490,7 +1584,7 @@ async function loadUsers() {
       <div><span class="sn">${esc(u.username)}</span><span class="sm-line">${u.last_sign_in_at ? `Son giriş: ${fmtDate(u.last_sign_in_at)}` : "Henüz giriş yapmadı"}</span><label class="uperm"><input type="checkbox" data-uprod="${esc(u.id)}"${u.can_edit_products ? " checked" : ""}>Ürünleri düzenleyebilsin</label></div>
       <span class="acts"><button class="btn alt sm" type="button" data-ureset="${esc(u.id)}">Parolayı yenile</button><button class="btn alt sm" type="button" data-udel="${esc(u.id)}">Sil</button></span>
     </div>`).join("")}</div>` : `<p class="note" style="margin-top:0">Henüz kullanıcı eklenmedi.</p>`;
-  } catch (e) { box.innerHTML = `<p class="note err" style="margin-top:0">Kullanıcılar alınamadı: ${esc(e.message)}</p>`; }
+  } catch (e) { box.innerHTML = `<p class="note err" style="margin-top:0">Kullanıcılar alınamadı: ${esc(errText(e))}</p>`; }
 }
 function closeNewUser() { $("#user-new").hidden = true; $("#un-name").textContent = ""; $("#un-pass").textContent = ""; }
 function showNewUser(r) { $("#un-name").textContent = r.username; $("#un-pass").textContent = r.password; $("#user-new").hidden = false; $("#user-new").scrollIntoView({ block: "nearest" }); }
@@ -1501,7 +1595,7 @@ $("#user-form").onsubmit = async (ev) => {
   try {
     const r = await api("add_user", { username: $("#user-name").value });
     $("#user-name").value = ""; showNewUser(r); await loadUsers();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false; b.textContent = "Kullanıcı ekle";
 };
 $("#un-copy").onclick = async () => {
@@ -1513,7 +1607,7 @@ $("#user-list").onchange = async (ev) => {
   const t = ev.target; if (!t.dataset.uprod) return;
   t.disabled = true;
   try { await api("set_user_product_edit", { user_id: t.dataset.uprod, value: t.checked }); toast(t.checked ? "Ürün düzenleme izni açıldı." : "Ürün düzenleme izni kapatıldı."); }
-  catch (e) { t.checked = !t.checked; toast(e.message, true); }
+  catch (e) { t.checked = !t.checked; toast(errText(e), true); }
   t.disabled = false;
 };
 $("#user-list").onclick = async (ev) => {
@@ -1529,7 +1623,7 @@ $("#user-list").onclick = async (ev) => {
     if (ureset) showNewUser(await api("reset_user_password", { user_id: ureset }));
     else { await api("delete_user", { user_id: udel }); closeNewUser(); toast("Kullanıcı silindi."); }
   }
-  catch (e) { toast(e.message, true); }
+  catch (e) { toast(errText(e), true); }
   await loadUsers();
 };
 
@@ -1551,6 +1645,12 @@ async function renderPush() {
   const b = $("#push-toggle"); b.hidden = !!note; b.textContent = on ? "Bu cihazda kapat" : "Bildirimleri aç"; b.className = on ? "btn alt" : "btn";
   // Cihaz sunucudaki listeden düşmüşse sessizce geri ekle
   if (on && !pushSynced) { pushSynced = true; api("push_subscribe", { subscription: sub.toJSON() }).catch(() => { pushSynced = false; }); }
+}
+// Sorularının hepsi yanıtlanmış bildirimler ekranda kalmasın
+async function closeAnswered() {
+  const reg = await swReady; if (!reg) return;
+  const shown = await reg.getNotifications(), open = new Set(state.qs.map((q) => q.id));
+  for (const n of shown) if (n.data?.ids && !n.data.ids.some((id) => open.has(id))) n.close();
 }
 async function enablePush() {
   // iPhone izin penceresini yalnızca dokunuşun hemen ardından açar: önce izin, sonra diğerleri
@@ -1577,7 +1677,7 @@ $("#push-toggle").onclick = async (ev) => {
     if (pushOn) { await disablePush(); toast("Bu cihazda bildirimler kapatıldı."); }
     else if (await enablePush()) toast("Bildirimler açıldı. Birazdan bir deneme bildirimi gelecek.");
     else toast("Bildirimler açıldı ama deneme bildirimi gönderilemedi.", true);
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   await renderPush(); b.disabled = false;
 };
 if (canPush) navigator.serviceWorker.addEventListener("message", (e) => {
@@ -1621,7 +1721,7 @@ $("#mfa-start").onclick = async (ev) => {
     mfaPending = data.id;
     $("#mfa-qr").src = data.totp.qr_code; $("#mfa-secret").textContent = data.totp.secret; $("#mfa-new").value = "";
     await renderMfa(); $("#mfa-new").focus();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 $("#mfa-cancel").onclick = async () => {
@@ -1635,7 +1735,7 @@ $("#mfa-confirm").onclick = async (ev) => {
     if (error) throw new Error("Kod doğrulanamadı. Uygulamadaki güncel kodu gir.");
     mfaPending = null; $("#mfa-qr").removeAttribute("src"); $("#mfa-secret").textContent = "";
     toast("İki adımlı doğrulama açıldı."); await renderMfa();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
   b.disabled = false;
 };
 $("#mfa-disable").onclick = async (ev) => {
@@ -1649,7 +1749,7 @@ $("#mfa-disable").onclick = async (ev) => {
     const { data } = await sb.auth.mfa.listFactors();
     for (const f of (data && data.totp) || []) { const { error } = await sb.auth.mfa.unenroll({ factorId: f.id }); if (error) throw error; }
     toast("İki adımlı doğrulama kapatıldı."); await renderMfa();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(errText(e), true); }
 };
 $("#mfa-form").onsubmit = async (ev) => {
   ev.preventDefault();
@@ -1668,7 +1768,7 @@ $("#mfa-form").onsubmit = async (ev) => {
 $("#auth-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email: loginEmail($("#email").value), password: $("#pass").value });
-  if (error) $("#auth-msg").textContent = error.message;
+  if (error) $("#auth-msg").textContent = errText(error);
 };
 $("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logout4").onclick = async () => {
   // Çıkış yapılan cihaza soru bildirimi gitmesin; takılırsa çıkışı bekletmesin
@@ -1678,12 +1778,12 @@ $("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logou
 $("#recheck").onclick = refresh;
 
 // ---------- Parola ----------
-function pwErr(m) {
+function pwErr(e) {
+  const m = e.message;
   if (/different from the old/i.test(m)) return "Yeni parola eskisiyle aynı olamaz.";
   if (/at least|weak|short|characters/i.test(m)) return "Parola çok zayıf, daha uzun bir parola seç.";
   if (/aal2|reauthenticat/i.test(m)) return "Önce iki adımlı doğrulama kodunu gir, sonra tekrar dene.";
-  if (/rate limit|too many/i.test(m)) return "Çok fazla deneme yapıldı, biraz sonra tekrar dene.";
-  return m;
+  return errText(e);
 }
 function checkPw(p1, p2) {
   if (p1.length < 8) return "Parola en az 8 karakter olmalı.";
@@ -1695,14 +1795,14 @@ $("#forgot").onclick = async () => {
   if (!email) { msg.textContent = "Önce kullanıcı adını ya da e-posta adresini yaz, sonra Şifremi unuttum'a bas."; $("#email").focus(); return; }
   if (!email.includes("@")) { msg.textContent = "Kullanıcı adıyla giriyorsan parolanı yöneticin yenileyebilir."; return; }
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-  msg.textContent = error ? pwErr(error.message) : "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.";
+  msg.textContent = error ? pwErr(error) : "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.";
 };
 $("#recover-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const msg = $("#recover-msg"), bad = checkPw($("#newpass").value, $("#newpass2").value);
   msg.textContent = bad; if (bad) return;
   const { error } = await sb.auth.updateUser({ password: $("#newpass").value });
-  if (error) { msg.textContent = pwErr(error.message); return; }
+  if (error) { msg.textContent = pwErr(error); return; }
   recovering = false; $("#newpass").value = ""; $("#newpass2").value = "";
   toast("Parolan güncellendi."); await refresh();
 };
@@ -1712,7 +1812,7 @@ $("#pw-save").onclick = async (ev) => {
   const b = ev.currentTarget; b.disabled = true;
   const { error } = await sb.auth.updateUser({ password: $("#pw1").value });
   b.disabled = false;
-  if (error) { toast(pwErr(error.message), true); return; }
+  if (error) { toast(pwErr(error), true); return; }
   $("#pw1").value = ""; $("#pw2").value = ""; toast("Parolan değiştirildi.");
 };
 if (linkError) $("#auth-msg").textContent = linkError;
