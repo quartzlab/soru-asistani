@@ -2,12 +2,18 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
+async function show(m) {
+  // Hatırlatma bekleyen bütün soruları kapsar: ekranda kalan eski bildirimler üst üste birikmesin
+  const old = m.all ? await self.registration.getNotifications().catch(() => []) : [];
+  await self.registration.showNotification(m.title || "Seni bekleyen soru var", { body: m.body || "", icon: "icons/icon-192.png", lang: "tr", data: { ids: m.ids } });
+  old.forEach((n) => n.close());
+}
 self.addEventListener("push", (e) => {
   let m = {};
   try { m = e.data.json(); } catch {}
   e.waitUntil(Promise.all([
     // iPhone, bildirim göstermeyen uygulamanın iznini kaldırır: içerik okunamasa da bir bildirim gösterilir
-    self.registration.showNotification(m.title || "Seni bekleyen soru var", { body: m.body || "", icon: "icons/icon-192.png", lang: "tr" }),
+    show(m),
     // Açık duran panel, bildirime dokunulmasa da listeyi yenilesin
     self.clients.matchAll({ type: "window" }).then((open) => open.forEach((c) => c.postMessage("yeni"))),
   ]));
