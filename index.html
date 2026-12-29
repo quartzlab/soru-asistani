@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-3LS8x/0dLMJwjOHgqPjfTIhyCR4+q4cT3X3L7c3/p9o=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-lQKU4uvfpp+5r8B6YZcfFU5+dQIBuNEjKkI6ZiqLylU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -956,6 +956,7 @@ async function loadQuestions(quiet = false) {
     return;
   }
   if (state.st) renderQuestions(quiet); // ilk açılışta mağaza adları gelince çizilir
+  closeAnswered().catch(() => {});
 }
 
 function fmtDate(s) { return s ? new Date(s).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
@@ -1636,6 +1637,12 @@ async function renderPush() {
   const b = $("#push-toggle"); b.hidden = !!note; b.textContent = on ? "Bu cihazda kapat" : "Bildirimleri aç"; b.className = on ? "btn alt" : "btn";
   // Cihaz sunucudaki listeden düşmüşse sessizce geri ekle
   if (on && !pushSynced) { pushSynced = true; api("push_subscribe", { subscription: sub.toJSON() }).catch(() => { pushSynced = false; }); }
+}
+// Sorularının hepsi yanıtlanmış bildirimler ekranda kalmasın
+async function closeAnswered() {
+  const reg = await swReady; if (!reg) return;
+  const shown = await reg.getNotifications(), open = new Set(state.qs.map((q) => q.id));
+  for (const n of shown) if (n.data?.ids && !n.data.ids.some((id) => open.has(id))) n.close();
 }
 async function enablePush() {
   // iPhone izin penceresini yalnızca dokunuşun hemen ardından açar: önce izin, sonra diğerleri
