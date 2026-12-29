@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-O4SggtC5VhnwEzaFnZTk/IqA0sRSUq+ipheD3J2yXA0=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y1Cn95vu46Q0WK1vNPJQGcAnDGkL8uZQNfoVURvXnCM=' 'sha256-PPg8YZnGFrzCnFUCgbeXbL7klgV/HUxXFbFZ54j7pf8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ychhefzfregkspjskpgh.supabase.co wss://ychhefzfregkspjskpgh.supabase.co; img-src 'self' data: https://cdn.dsmcdn.com https://productimages.hepsiburada.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f3f5">
 <script>
@@ -957,6 +957,7 @@ async function loadQuestions(quiet = false) {
   }
   if (state.st) renderQuestions(quiet); // ilk açılışta mağaza adları gelince çizilir
   closeAnswered().catch(() => {});
+  navigator.setAppBadge?.(state.qs.length)?.catch(() => {}); // ana ekran simgesindeki sayı; 0 sayıyı kaldırır
 }
 
 function fmtDate(s) { return s ? new Date(s).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }
@@ -1773,6 +1774,7 @@ $("#auth-form").onsubmit = async (ev) => {
 $("#logout").onclick = $("#logout2").onclick = $("#logout3").onclick = $("#logout4").onclick = async () => {
   // Çıkış yapılan cihaza soru bildirimi gitmesin; takılırsa çıkışı bekletmesin
   await Promise.race([disablePush().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]);
+  navigator.clearAppBadge?.()?.catch(() => {});
   await sb.auth.signOut();
 };
 $("#recheck").onclick = refresh;

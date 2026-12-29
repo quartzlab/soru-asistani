@@ -14,6 +14,8 @@ self.addEventListener("push", (e) => {
   e.waitUntil(Promise.all([
     // iPhone, bildirim göstermeyen uygulamanın iznini kaldırır: içerik okunamasa da bir bildirim gösterilir
     show(m),
+    // Ana ekran simgesindeki sayı; desteklemeyen tarayıcıda atlanır
+    Number.isInteger(m.badge) ? self.navigator.setAppBadge?.(m.badge)?.catch(() => {}) : null,
     // Açık duran panel, bildirime dokunulmasa da listeyi yenilesin
     self.clients.matchAll({ type: "window" }).then((open) => open.forEach((c) => c.postMessage("yeni"))),
   ]));
